@@ -29,6 +29,30 @@ npm run dev
 | Release both held spells at once | Space |
 | Spellbook, pause | Tab, Esc |
 
+## Play on a phone
+
+Open the game's `https://` address on a phone or tablet and hold it sideways. Fingers replace the keyboard and mouse:
+
+| Action | Touch |
+|---|---|
+| Move | Put your left thumb anywhere on the left of the screen and drag |
+| Aim | Drag anywhere else |
+| Chant | Hold **Chant** and speak, then let go |
+| Draw a rune | Tap **Draw**, then trace one line with a finger. Tap **Draw** again to give up |
+| Release the first held spell | **Release** |
+| Release both held spells at once | **Both** |
+| Dodge | **Dodge** |
+| Spellbook, pause | **Pause** |
+
+- On a phone, voice downloads only when you tap **Turn on voice** (43 MB, once), to spare mobile data.
+- Chanting may be slow on older phones, because speech is recognised on the phone itself. Drawing always works.
+
+## Play offline
+
+After one visit with the internet, the game opens and plays with no connection: practice and the golem fight. Voice works offline too once it has finished downloading. Playing together needs the internet.
+
+A new version reaches players the next time they open the game with the internet.
+
 ## How casting works
 
 | Accuracy | What happens |
@@ -58,7 +82,7 @@ One player hosts and sends the code, or the link from **Copy link**. The other c
 
 Speech is recognised on the player's own computer. Audio and heard words are never saved and go to no one.
 
-Playing alone, the game contacts no site except to download itself.
+Playing alone, the game contacts no site except to download itself. It keeps its own files in the browser, so it can open with no internet.
 
 Playing together:
 - The free connection services (public Nostr relays, through Trystero) see a random room code and both players' network addresses. The code is also the password that encrypts the introduction.
@@ -76,13 +100,26 @@ This builds the game into `dist/` and checks its size. Upload everything in `dis
 - The address must start with `https://`. Browsers block the microphone otherwise.
 - No file is over 25 MB, the limit on some free hosts. The whole game is about 43 MB, and the first load is under 1 MB.
 
+### On GitHub Pages
+
+`.github/workflows/pages.yml` builds the game and publishes it whenever `main` changes.
+
+1. On a fork, open the **Actions** tab and turn workflows on.
+2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
+3. Push to `main`, or run the workflow by hand from the Actions tab.
+
+The game is then at `https://<your name>.github.io/<repository name>/`.
+
 ## Test it
 
 ```
 npm test                 # rules: casting, spells, golem, saving
-npm run e2e              # the real game in Chrome and Edge, and two tabs playing together, about 15 minutes
+npm run e2e              # the real game in Chrome and Edge, two tabs playing together, a phone, and offline, about 20 minutes
 npx playwright test --project=online       # just the two-tab tests
 npx playwright test --project=online-real  # two browsers through the real free service; needs the internet
+npx playwright test --project=phone        # a sideways phone with a touch screen
+npx playwright test --project=offline      # the built game opening and playing with no internet
+npx playwright test --project=phone-look   # phone screenshots, for a person to judge
 npm run e2e:firefox      # first: npx playwright install firefox
 npx playwright test --project=look   # screenshots and frame rate, for a person to judge
 npx playwright test --project=mouse  # real mouse capture, in visible windows
