@@ -95,7 +95,7 @@ export type Touch = { id: number; x: number; y: number };
  * Puts fingers on a touch screen, frame by frame: each frame lists every finger down then. All fingers lift at the end,
  * or with `hold`, when the function this returns is called.
  */
-export async function touch(page: Page, frames: Touch[][], o: { gap?: number; hold?: boolean } = {}): Promise<() => Promise<void>> {
+export async function touch(page: Page, frames: Touch[][], o: { gap?: number; hold?: boolean } = {}): Promise<(how?: 'end' | 'cancel') => Promise<void>> {
   const cdp = await page.context().newCDPSession(page);
   let ids = new Set<number>();
   for (const points of frames) {
@@ -104,8 +104,9 @@ export async function touch(page: Page, frames: Touch[][], o: { gap?: number; ho
     ids = new Set(points.map(p => p.id));
     await page.waitForTimeout(o.gap ?? 16);
   }
-  const lift = async () => {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  /** Lifts every finger, or with 'cancel', has the system take the touch away, as a call or the notification shade does. */
+  const lift = async (how: 'end' | 'cancel' = 'end') => {
+    await cdp.send('Input.dispatchTouchEvent', { type: how === 'end' ? 'touchEnd' : 'touchCancel', touchPoints: [] });
     await cdp.detach();
   };
   if (!o.hold) await lift();

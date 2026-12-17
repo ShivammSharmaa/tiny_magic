@@ -155,9 +155,9 @@ export class Controls {
     if (button === 'pause') this.letGo();
   }
 
-  /** The Chant button was pressed or let go. */
-  chant(on: boolean): void {
-    if (!on) return this.endChant(false);
+  /** The Chant button was pressed or let go. A touch the system took away (`cancelled`) casts nothing. */
+  chant(on: boolean, cancelled = false): void {
+    if (!on) return this.endChant(cancelled);
     if (!this.active || this.chanting || this.pad.drawing) return;
     this.chanting = true;
     this.startChant();

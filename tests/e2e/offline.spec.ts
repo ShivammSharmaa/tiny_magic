@@ -59,11 +59,12 @@ test('a join link opens offline and says playing together needs the internet', a
   await expect(page.getByText('Playing together needs an internet connection.')).toBeVisible();
 });
 
-test('a new worker removes the old store but keeps the voice', async ({ page }) => {
+test('a new worker keeps the version before it and the voice, and removes older ones', async ({ page }) => {
   await open(page);
   await stored(page);
   await page.evaluate(async () => {
-    await (await caches.open('tiny-magic-000000000000')).put('/old.js', new Response('old'));
+    await (await caches.open('tiny-magic-000000000000')).put('/older.js', new Response('older'));
+    await (await caches.open('tiny-magic-111111111111')).put('/old.js', new Response('old'));
     await (await caches.open('tiny-magic-voice')).put('/voice/engine.bin?kept', new Response('kept'));
     for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
   });
@@ -71,4 +72,5 @@ test('a new worker removes the old store but keeps the voice', async ({ page }) 
   await stored(page);
   await expect.poll(() => storeNames(page)).not.toContain('tiny-magic-000000000000');
   expect(await storeNames(page)).toContain('tiny-magic-voice');
+  expect(await storeNames(page)).toContain('tiny-magic-111111111111');
 });

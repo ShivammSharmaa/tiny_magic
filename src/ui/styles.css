@@ -160,8 +160,8 @@ a { color: var(--lamp); }
   body.touch .turn { display: grid; position: fixed; inset: 0; z-index: 100; place-content: center; padding: 2rem; text-align: center; font-size: 1.6rem; background: var(--night); }
 }
 @media (max-height: 500px) {
-  body.touch { font-size: 13px; }
   :root:has(body.touch) { font-size: 13px; }
+  :root.large:has(body.touch) { font-size: 15.5px; }
   body.touch .hud-you, body.touch .hud-friend, body.touch .hud-lessons, body.touch .hud-ready { left: max(1rem, env(safe-area-inset-left)); }
   body.touch .hud-ready { bottom: 0.8rem; }
   body.touch .hud-cast { width: min(30rem, calc(100vw - 30rem)); bottom: 0.8rem; }

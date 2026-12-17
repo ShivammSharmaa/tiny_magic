@@ -142,3 +142,92 @@ test('on a phone that already has the voice files, voice loads without asking', 
   await expect.poll(() => asked.some(u => u.includes('voice/manifest.json'))).toBe(true);
   await page.evaluate(() => caches.delete('tiny-magic-voice'));
 });
+
+/** A microphone that always hears a perfect Fireball chant, and a cast that always works. */
+async function perfectVoice(page: Page) {
+  await page.evaluate(() => {
+    const t = (window as W).__tiny, l = t.listener;
+    l.state = 'ready'; l.microphone = true; l.start = async () => {}; l.hurry = () => {};
+    l.stop = async () => ({ heard: 'rise bright flame and burn'.split(' ').map((word: string) => ({ word, conf: 1 })), clarity: 9 });
+    t.random = () => 0;
+  });
+}
+
+async function holdChant(page: Page) {
+  const box = (await page.getByRole('button', { name: 'Chant', exact: true }).boundingBox())!;
+  return touch(page, [[{ id: 5, x: box.x + box.width / 2, y: box.y + box.height / 2 }]], { hold: true });
+}
+
+test('lifting a finger off Chant casts the chant', async ({ page }) => {
+  await open(page, { realMouse: true });
+  await practiseByTouch(page);
+  await perfectVoice(page);
+  const lift = await holdChant(page);
+  await page.waitForTimeout(300);
+  await lift();
+  await expect.poll(async () => (await world(page)).staff.length).toBe(1);
+});
+
+test('a touch the system takes away from Chant casts nothing', async ({ page }) => {
+  await open(page, { realMouse: true });
+  await practiseByTouch(page);
+  await perfectVoice(page);
+  const lift = await holdChant(page);
+  await page.waitForTimeout(300);
+  await lift('cancel');
+  await page.waitForTimeout(1000);
+  expect((await world(page)).staff.length).toBe(0);
+});
+
+test('turning to portrait mid-chant or mid-rune casts nothing', async ({ page }) => {
+  await open(page, { realMouse: true });
+  await practiseByTouch(page);
+  await perfectVoice(page);
+  await holdChant(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(1000);
+  expect((await world(page)).staff.length).toBe(0);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await tapButton(page, 'Resume');
+  await expect.poll(async () => (await world(page)).paused).toBe(false);
+  await tapButton(page, 'Draw');
+  await touch(page, [[{ id: 7, x: 420, y: 150 }], [{ id: 7, x: 480, y: 200 }], [{ id: 7, x: 400, y: 220 }]], { hold: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(1000);
+  expect((await world(page)).staff.length).toBe(0);
+});
+
+test('Larger text makes the text larger on a phone too', async ({ page }) => {
+  await open(page, { realMouse: true });
+  const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.title p')!).fontSize));
+  const before = await size();
+  await tapButton(page, 'Settings');
+  await page.getByLabel('Larger text').check();
+  await tapButton(page, 'Close');
+  expect(await size()).toBeGreaterThan(before);
+  await allInside(page);
+});
+
+test('when the friend plays again before this phone’s result shows, the touch controls are let go', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, baseURL: 'http://localhost:5199' });
+  const host = await context.newPage(), guest = await context.newPage();
+  const path = '/?link=local&delay=0';
+  await open(host, { path, realMouse: true });
+  await open(guest, { path, realMouse: true });
+  await tapButton(host, 'Play together');
+  await tapButton(host, 'Host co-op');
+  const code = (await host.getByTestId('code').textContent())!.trim();
+  await tapButton(guest, 'Play together');
+  await tapButton(guest, 'Join a friend');
+  await guest.getByLabel('The code your friend sent').fill(code);
+  await tapButton(guest, 'Join');
+  for (const p of [host, guest]) await tapButton(p, 'Start');
+  for (const p of [host, guest]) await expect.poll(async () => (await world(p)).started).toBe(true);
+  await guest.evaluate(() => { (window as W).__tiny.world.phase = 'won'; });
+  await expect(guest.getByRole('button', { name: 'Play again' })).toBeVisible();
+  await host.evaluate(() => { (window as W).__tiny.world.phase = 'won'; });
+  await tapButton(guest, 'Play again');
+  await expect(host.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  expect(await host.evaluate(() => (window as W).__tiny.controls.active)).toBe(false);
+  await context.close();
+});

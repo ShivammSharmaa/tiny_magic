@@ -17,7 +17,7 @@ export class TouchLayer {
     const { pad } = controls;
     const tap = (label: string, name: TouchButton | (() => void), cls: string) => this.button(label, cls, () => typeof name === 'function' ? name() : controls.press(name));
     this.draw = tap('Draw', () => controls.toggleDraw(), 'draw');
-    this.chant = this.button('Chant', 'chant', () => controls.chant(true), () => controls.chant(false));
+    this.chant = this.button('Chant', 'chant', () => controls.chant(true), () => controls.chant(false), () => controls.chant(false, true));
     this.root.append(this.base, this.knob,
       el('div', { class: 'touch-buttons' }, tap('Dodge', 'dodge', 'dodge'), this.chant, this.draw, tap('Both', 'releaseAll', 'both'), tap('Release', 'release', 'release')),
       tap('Pause', 'pause', 'pause'));
@@ -50,8 +50,11 @@ export class TouchLayer {
     this.chant.classList.toggle('on', controls.chantingNow);
   }
 
-  /** A button that acts as soon as a finger touches it, and keeps that finger until it lifts. */
-  private button(label: string, cls: string, down: () => void, up: () => void = () => {}): HTMLButtonElement {
+  /**
+   * A button that acts as soon as a finger touches it, and keeps that finger until it lifts (`up`) or the system takes
+   * the touch away (`cancel`), as a call or the notification shade does.
+   */
+  private button(label: string, cls: string, down: () => void, up: () => void = () => {}, cancel: () => void = up): HTMLButtonElement {
     const b = el('button', { type: 'button', class: `touch-button ${cls}`, tabindex: -1 }, label);
     b.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -59,7 +62,8 @@ export class TouchLayer {
       b.setPointerCapture?.(e.pointerId);
       down();
     });
-    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(end, e => { e.stopPropagation(); up(); });
+    b.addEventListener('pointerup', e => { e.stopPropagation(); up(); });
+    for (const end of ['pointercancel', 'lostpointercapture'] as const) b.addEventListener(end, e => { e.stopPropagation(); cancel(); });
     b.addEventListener('click', e => e.preventDefault());
     return b;
   }

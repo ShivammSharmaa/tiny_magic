@@ -220,7 +220,7 @@ function toLobby() {
   game.world.paused = true;
   game.resultShown = true;
   screens.lobby(net.session?.mode ?? 'coop');
-  document.exitPointerLock();
+  controls.giveBack();
 }
 
 /** Both players have chosen a mode and connected. This one pressed Start. */
@@ -244,7 +244,7 @@ function leaveOnline() {
   Object.assign(game, { world: createWorld('practice'), waiting: null });
   game.world.paused = true;
   screens.title();
-  document.exitPointerLock();
+  controls.giveBack();
 }
 
 /** Remembers a changed spell made in this game, saving it if it is the first time. */
