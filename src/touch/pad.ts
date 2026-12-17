@@ -65,6 +65,13 @@ export class TouchPad {
     this.onStroke(points);
   }
 
+  /** Ends drawing. A rune being drawn is dropped, not cast, and its finger does nothing more. */
+  cancelDraw(): void {
+    for (const [id, held] of this.fingers) if (held.role === 'draw') this.fingers.delete(id);
+    this.points = null;
+    this.drawing = false;
+  }
+
   /** Forgets every finger and any unfinished rune, which is not cast. */
   clear(): void {
     this.fingers.clear();

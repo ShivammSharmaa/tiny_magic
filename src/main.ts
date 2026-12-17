@@ -11,9 +11,11 @@ import { Session, type SessionState } from './net/session';
 import { MIX_NAMES, type MixId } from './spells';
 import { playSound, setQuiet, setVolume, startSound, type SoundName } from './ui/sound';
 import { Hud } from './ui/hud';
+import { TouchLayer } from './ui/touch';
 import { Screens } from './ui/screens';
 import { loadStore, saveStore, type Settings } from './ui/store';
 import { VoiceStatus } from './ui/voice-status';
+import { el } from './ui/dom';
 import { QualityControl, type Quality } from './view/quality';
 import { SceneView } from './view/scene';
 import { Listener } from './voice/listener';
@@ -33,7 +35,11 @@ async function openLink(): Promise<OpenLink> {
 const canvas = document.querySelector<HTMLCanvasElement>('#view')!;
 const saved = loadStore();
 const view = openView();
-const controls = new Controls(canvas);
+/** Phones and tablets play with fingers. */
+const touch = matchMedia('(pointer: coarse)').matches;
+document.body.classList.toggle('touch', touch);
+const controls = new Controls(canvas, { touch });
+const touchLayer = new TouchLayer(controls);
 const listener = new Listener();
 const voice = new VoiceStatus(loadVoice);
 let hud = new Hud();
@@ -94,7 +100,10 @@ const screens = new Screens({
     void resume();
   },
 }, saved);
-document.querySelector('#ui')!.append(hud.root, screens.root, voice.root);
+const turnNotice = el('div', { class: 'turn', role: 'alert' }, 'Turn your phone sideways');
+document.querySelector('#ui')!.append(hud.root, touchLayer.root, screens.root, voice.root, turnNotice);
+const portrait = matchMedia('(orientation: portrait)');
+portrait.addEventListener('change', () => { if (touch && portrait.matches) controls.letGo(); });
 
 /** Opens the 3D view, or explains why the game can't run. */
 function openView() {
@@ -155,7 +164,7 @@ const pauseMenu = () => together() ? screens.onlinePause() : screens.pause();
 function stopFor(menu: () => void) {
   if (!together()) game.world.paused = true;
   menu();
-  document.exitPointerLock();
+  controls.giveBack();
 }
 
 controls.onPause = () => {
@@ -362,8 +371,9 @@ function frame(now: number) {
   hud.connection(online ? net.session?.state ?? null : null);
   last = now;
   hud.root.hidden = screens.open === 'title';
-  voice.root.hidden = screens.open !== null && screens.open !== 'title' && screens.open !== 'pause';
-  hud.update(w, controls.strokeSoFar(), dt, game.waiting);
+  voice.root.hidden = touch ? screens.open !== 'title' && screens.open !== 'pause' : screens.open !== null && screens.open !== 'title' && screens.open !== 'pause';
+  hud.update(w, controls.strokeSoFar(), dt, game.waiting, controls.strokeOrigin());
+  touchLayer.update();
   view.draw(w, controls.aim, controls.pitch, dt);
   requestAnimationFrame(frame);
 }

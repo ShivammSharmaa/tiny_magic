@@ -93,14 +93,14 @@ export class Hud {
   }
 
   /** Called every frame. */
-  update(w: World, stroke: Point[], dt: number, waiting: CastScore | null = null): void {
+  update(w: World, stroke: Point[], dt: number, waiting: CastScore | null = null, origin: [number, number] = [0, 0]): void {
     this.health.style.transform = `scaleX(${w.player.hp / PLAYER_HEALTH})`;
     this.foe.hidden = w.phase === 'practice' || !w.golem;
     if (w.golem) this.foeHealth.style.transform = `scaleX(${w.golem.hp / w.golem.maxHp})`;
     this.showFriend(w);
     this.practice.hidden = w.phase !== 'practice';
     this.showReady(w, waiting?.kind === 'judged' ? waiting : null);
-    this.drawStroke(stroke);
+    this.drawStroke(stroke, origin);
     if (this.castLeft > 0 && (this.castLeft -= dt) <= 0) this.cast.hidden = true;
     this.flashLeft = Math.max(0, this.flashLeft - dt * 2.5);
     this.flash.style.opacity = String(this.flashes ? this.flashLeft * 0.55 : 0);
@@ -252,7 +252,8 @@ export class Hud {
       : 'Say the words or draw the shape. Press Enter to skip to the fight.';
   }
 
-  private drawStroke(stroke: Point[]) {
+  /** Draws the unfinished rune, starting `origin` pixels from the middle of the screen. */
+  private drawStroke(stroke: Point[], [ox, oy]: [number, number]) {
     const { stroke: canvas, pen } = this;
     this.runes.hidden = !stroke.length;
     if (!stroke.length && !this.drewStroke) return;
@@ -263,7 +264,7 @@ export class Hud {
     if (!stroke.length) return;
     pen.lineCap = pen.lineJoin = 'round';
     pen.beginPath();
-    for (const [x, y] of stroke) pen.lineTo(width / 2 + x, height / 2 + y);
+    for (const [x, y] of stroke) pen.lineTo(width / 2 + ox + x, height / 2 + oy + y);
     for (const [color, thick] of [['rgb(43 34 87 / 0.55)', 15], ['#ffc46b', 8], ['#fff1d0', 3]] as const) {
       pen.strokeStyle = color;
       pen.lineWidth = thick;

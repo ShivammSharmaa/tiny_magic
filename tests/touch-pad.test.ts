@@ -110,3 +110,20 @@ test('clear forgets every finger and any stroke without casting', () => {
   expect(p.stick().centre).toBeNull();
   expect(p.drawing).toBe(false);
 });
+
+test('cancelDraw drops the rune being drawn without casting and ends drawing', () => {
+  const p = pad();
+  let calls = 0;
+  p.onStroke = () => calls++;
+  p.drawing = true;
+  p.down({ id: 3, x: 300, y: 200 });
+  p.move({ id: 3, x: 340, y: 200 });
+  p.down({ id: 1, x: 100, y: 300 });
+  p.cancelDraw();
+  p.up(3);
+  p.move({ id: 1, x: 100, y: 200 });
+  expect(calls).toBe(0);
+  expect(p.drawing).toBe(false);
+  expect(p.stroke()).toBeNull();
+  expect(p.stick().centre).toBeNull();
+});

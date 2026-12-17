@@ -3,6 +3,9 @@ import { defineConfig } from '@playwright/test';
 /** Keeps Chrome from slowing a tab or window that isn't in front, for tests with two players. */
 const BOTH_AWAKE = ['--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion,IntensiveWakeUpThrottling'];
 
+/** A sideways phone with a touch screen. */
+const PHONE = { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true };
+
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 120_000,
@@ -21,6 +24,8 @@ export default defineConfig({
     { name: 'online', testMatch: 'online.spec.ts', use: { channel: 'chrome', launchOptions: { args: BOTH_AWAKE } } },
     // The real free connection service, over the internet. Run by hand: npx playwright test --project=online-real
     { name: 'online-real', testMatch: 'online-real.manual.ts', use: { channel: 'chrome', launchOptions: { args: BOTH_AWAKE } } },
+    { name: 'phone', testMatch: 'phone.spec.ts', use: { channel: 'chrome', ...PHONE } },
+    { name: 'phone-look', testMatch: 'look/phone.ts', use: { channel: 'chrome', ...PHONE } },
     { name: 'release', testMatch: 'release.spec.ts', use: { channel: 'chrome' } },
     { name: 'edge', testMatch: 'smoke.spec.ts', use: { channel: 'msedge' } },
     // Firefox needs a test copy first: npx playwright install firefox

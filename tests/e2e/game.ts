@@ -88,3 +88,44 @@ export async function say(page: Page, file: string) {
   await page.evaluate(f => (window as W).speak(f), file);
   await page.keyboard.up('KeyE');
 }
+
+export type Touch = { id: number; x: number; y: number };
+
+/**
+ * Puts fingers on a touch screen, frame by frame: each frame lists every finger down then. All fingers lift at the end,
+ * or with `hold`, when the function this returns is called.
+ */
+export async function touch(page: Page, frames: Touch[][], o: { gap?: number; hold?: boolean } = {}): Promise<() => Promise<void>> {
+  const cdp = await page.context().newCDPSession(page);
+  let ids = new Set<number>();
+  for (const points of frames) {
+    const added = points.some(p => !ids.has(p.id));
+    await cdp.send('Input.dispatchTouchEvent', { type: added ? 'touchStart' : 'touchMove', touchPoints: points.map(({ id, x, y }) => ({ id, x, y })) });
+    ids = new Set(points.map(p => p.id));
+    await page.waitForTimeout(o.gap ?? 16);
+  }
+  const lift = async () => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  };
+  if (!o.hold) await lift();
+  return lift;
+}
+
+/** Points along a rune, `size` pixels across, starting at (x, y). */
+export function runePath(rune: RuneId, x: number, y: number, size = 100): [number, number][] {
+  const corners = RUNE_SHAPES[rune].map(([cx, cy]) => [cx * size, cy * size]);
+  const path: [number, number][] = [];
+  const each = Math.ceil(40 / corners.length) + 1;
+  for (let i = 1; i < corners.length; i++) for (let k = 0; k < each; k++) {
+    const t = k / each;
+    path.push([corners[i - 1][0] + (corners[i][0] - corners[i - 1][0]) * t, corners[i - 1][1] + (corners[i][1] - corners[i - 1][1]) * t]);
+  }
+  path.push(corners.at(-1) as [number, number]);
+  return path.map(([px, py]) => [x + px - path[0][0], y + py - path[0][1]]);
+}
+
+/** Traces a rune with one finger. */
+export async function drawRuneByTouch(page: Page, rune: RuneId, x = 420, y = 150, size = 100) {
+  await touch(page, runePath(rune, x, y, size).map(([px, py]) => [{ id: 7, x: px, y: py }]), { gap: 8 });
+}
