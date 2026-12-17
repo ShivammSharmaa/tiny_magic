@@ -74,6 +74,16 @@ export class Screens {
     });
   }
 
+  /** With no internet, says that playing together needs it, and gives true. */
+  private offline(): boolean {
+    if (navigator.onLine) return false;
+    this.show('together', this.panel('Play together',
+      el('p', {}, 'Playing together needs an internet connection.'),
+      el('p', {}, 'You can still practise and fight the golem on your own.'),
+      el('div', { class: 'row' }, button('Back', this.act.leaveOnline, true))));
+    return true;
+  }
+
   close(): void {
     this.open = this.from = this.screen = null;
     this.root.replaceChildren();
@@ -116,6 +126,7 @@ export class Screens {
   }
 
   together(): void {
+    if (this.offline()) return;
     const mode = (m: Mode, heading: string, label: string) =>
       el('div', { class: 'choice' }, el('h3', {}, heading), el('p', {}, MODE_TEXT[m].split(': ')[1]), button(label, () => this.act.host(m), m === 'coop'));
     this.show('together', this.panel('Play together',
@@ -146,6 +157,7 @@ export class Screens {
   }
 
   join(code = ''): void {
+    if (this.offline()) return;
     const input = el('input', { id: 'join-code', type: 'text', value: code, maxlength: 12, autocomplete: 'off', spellcheck: false, 'aria-describedby': 'join-problem' });
     const problem = el('p', { id: 'join-problem', role: 'alert' });
     const go = () => {

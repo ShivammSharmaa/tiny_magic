@@ -12,6 +12,7 @@ import { MIX_NAMES, type MixId } from './spells';
 import { playSound, setQuiet, setVolume, startSound, type SoundName } from './ui/sound';
 import { Hud } from './ui/hud';
 import { TouchLayer } from './ui/touch';
+import { registerOffline } from './offline/register';
 import { Screens } from './ui/screens';
 import { loadStore, saveStore, type Settings } from './ui/store';
 import { VoiceStatus } from './ui/voice-status';
@@ -392,6 +393,7 @@ if (joining) {
 if (touch) void voiceKept().then(kept => kept ? loadVoice() : voice.offer(loadVoice));
 else loadVoice();
 requestAnimationFrame(frame);
+registerOffline();
 
 if (import.meta.env.MODE === 'test')
   Object.assign(window, { __tiny: { get world() { return game.world; }, set random(fn: () => number) { game.random = fn; }, listener, controls, view, saved,

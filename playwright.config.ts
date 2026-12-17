@@ -11,7 +11,8 @@ export default defineConfig({
   timeout: 120_000,
   workers: 1,
   reporter: 'line',
-  use: { viewport: { width: 1280, height: 720 }, baseURL: 'http://localhost:5199' },
+  // The offline worker would answer requests that tests catch, so it only runs in the offline tests.
+  use: { viewport: { width: 1280, height: 720 }, baseURL: 'http://localhost:5199', serviceWorkers: 'block' },
   projects: [
     // The voice tests run without clicks or key presses, so sound must be allowed to start by itself.
     { name: 'voice', testMatch: 'voice.spec.ts', use: { channel: 'chrome', launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] } } },
@@ -26,6 +27,7 @@ export default defineConfig({
     { name: 'online-real', testMatch: 'online-real.manual.ts', use: { channel: 'chrome', launchOptions: { args: BOTH_AWAKE } } },
     { name: 'phone', testMatch: 'phone.spec.ts', use: { channel: 'chrome', ...PHONE } },
     { name: 'phone-look', testMatch: 'look/phone.ts', use: { channel: 'chrome', ...PHONE } },
+    { name: 'offline', testMatch: 'offline.spec.ts', use: { channel: 'chrome', serviceWorkers: 'allow' } },
     { name: 'release', testMatch: 'release.spec.ts', use: { channel: 'chrome' } },
     { name: 'edge', testMatch: 'smoke.spec.ts', use: { channel: 'msedge' } },
     // Firefox needs a test copy first: npx playwright install firefox
