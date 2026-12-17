@@ -84,7 +84,8 @@ export class Hud {
   private flashLeft = 0;
   private drewStroke = false;
 
-  constructor() {
+  /** `touch`: phones and tablets, where hints name buttons, not keys and the mouse. */
+  constructor(private readonly o: { touch?: boolean } = {}) {
     const you = el('div', { class: 'hud hud-you', 'data-hud': 'you' }, 'You', el('div', { class: 'bar five' }, this.health));
     this.runes.append(...SPELLS.map(s => el('span', { style: `--spell:${cssColor(s.id)}` }, runeIcon(s.rune), s.name)));
     this.root.append(this.flash, this.stroke, you, this.friend, this.foe, this.rival, el('div', { class: 'hud hud-aim' }), this.runes, this.practice, this.banner, this.ready, this.cast);
@@ -189,7 +190,7 @@ export class Hud {
     const { score, odds, outcome, kind, replaced } = result;
     if (score.kind === 'retry') {
       const lines = [RETRY_TEXT[score.reason], 'That try cost nothing.'];
-      if (retriesInRow >= 3) lines.push('Drawing may work better here. Hold the right mouse button and draw a rune.');
+      if (retriesInRow >= 3) lines.push(this.o.touch ? 'Drawing may work better here. Tap Draw and trace a rune.' : 'Drawing may work better here. Hold the right mouse button and draw a rune.');
       return this.note(...lines);
     }
     if (!odds || !outcome) return;
@@ -236,9 +237,10 @@ export class Hud {
   private hint(w: World, waiting: Extract<CastScore, { kind: 'judged' }> | null): string {
     const recharging = w.player.castPause > 0;
     if (waiting && recharging) return `${waiting.mix ? 'Changed spell' : nameOf(waiting.spell)} is next, when the staff has recharged`;
-    if (w.staff.length > 1) return 'Click to release the top one, Space to release both';
-    if (w.staff.length) return recharging ? 'Click to release. Staff is recharging…' : 'Click to release, or cast another to hold both';
-    return recharging ? 'Staff is recharging…' : 'Hold E to chant, or the right mouse button to draw';
+    const touch = this.o.touch;
+    if (w.staff.length > 1) return touch ? 'Tap Release for the top one, Both for both' : 'Click to release the top one, Space to release both';
+    if (w.staff.length) return recharging ? `${touch ? 'Tap' : 'Click'} to release. Staff is recharging…` : touch ? 'Tap Release, or cast another to hold both' : 'Click to release, or cast another to hold both';
+    return recharging ? 'Staff is recharging…' : touch ? 'Hold Chant to speak, or tap Draw to trace a rune' : 'Hold E to chant, or the right mouse button to draw';
   }
 
   private showLessons() {
@@ -248,8 +250,8 @@ export class Hud {
         runeIcon(s.rune), el('span', {}, `${s.name}${done ? ' ✓ Learned' : ''}`, el('small', {}, s.chant.join(' '))));
     }));
     this.lessonHint.textContent = this.learned.size === SPELLS.length
-      ? 'You know all five. Try holding two and pressing Space. Press Enter to fight the golem.'
-      : 'Say the words or draw the shape. Press Enter to skip to the fight.';
+      ? (this.o.touch ? 'You know all five. Try holding two and tapping Both. Pause to go on to the fight.' : 'You know all five. Try holding two and pressing Space. Press Enter to fight the golem.')
+      : (this.o.touch ? 'Say the words or draw the shape. Pause to skip to the fight.' : 'Say the words or draw the shape. Press Enter to skip to the fight.');
   }
 
   /** Draws the unfinished rune, starting `origin` pixels from the middle of the screen. */

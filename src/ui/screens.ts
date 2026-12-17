@@ -62,7 +62,11 @@ export class Screens {
   private from: { name: Name; screen: HTMLElement } | null = null;
   private screen: HTMLElement | null = null;
 
-  constructor(private readonly act: Actions, private readonly saved: Saved) {
+  /** Phones and tablets: the help names fingers and buttons, not keys and the mouse. */
+  private readonly touch: boolean;
+
+  constructor(private readonly act: Actions, private readonly saved: Saved, o: { touch?: boolean } = {}) {
+    this.touch = !!o.touch;
     document.addEventListener('keydown', e => {
       if (!this.open || e.defaultPrevented) return;
       if (e.code === 'Escape') { e.preventDefault(); this.back(); }
@@ -95,7 +99,9 @@ export class Screens {
 
   pause(): void {
     this.show('pause', this.panel('Paused',
-      el('p', {}, 'W A S D to move, Shift to dodge. Hold E and speak a chant, or hold the right mouse button and draw a rune. The staff holds two spells. Click to release the first, or press Space to release both at once.'),
+      el('p', {}, this.touch
+        ? 'Left thumb to move, drag on the right to look. Hold Chant and speak, or tap Draw and trace a rune. The staff holds two spells. Tap Release for the first, or Both to release both at once.'
+        : 'W A S D to move, Shift to dodge. Hold E and speak a chant, or hold the right mouse button and draw a rune. The staff holds two spells. Click to release the first, or press Space to release both at once.'),
       el('div', { class: 'row' }, button('Resume', this.act.resume, true), button('Spellbook', () => this.book()), button('Settings', () => this.settings())),
       el('div', { class: 'row' }, button('Back to practice', this.act.practise), button('Restart the fight', this.act.fight)),
     ));
@@ -199,14 +205,14 @@ export class Screens {
         status.textContent = 'The microphone isn’t available. Allow it in your browser’s address bar and try again, or draw your spells.';
         return;
       }
-      status.textContent = 'The microphone is ready. Hold E, say the whole chant, then let go.';
+      status.textContent = `The microphone is ready. Hold ${this.touch ? 'Chant' : 'E'}, say the whole chant, then let go.`;
       const resume = button('Resume', this.act.resume, true);
       row.replaceChildren(resume);
       resume.focus();
     };
     row.append(button('Allow microphone', ask, true), button('Draw instead', this.act.resume));
     this.show('microphone', this.panel('Use your voice',
-      el('p', {}, 'Tiny Magic listens only while you hold E. Your voice stays on this computer, and nothing is recorded.'), status, row));
+      el('p', {}, `Tiny Magic listens only while you hold ${this.touch ? 'Chant' : 'E'}. Your voice stays on this ${this.touch ? 'device' : 'computer'}, and nothing is recorded.`), status, row));
   }
 
   book(): void {
@@ -247,7 +253,7 @@ export class Screens {
       .map(([value, label]) => el('option', { value, selected: s.quality === value }, label)));
     quality.onchange = () => { s.quality = quality.value === 'auto' ? 'auto' : (Number(quality.value) as Settings['quality']); changed(); };
     this.sub('settings', this.panel('Settings',
-      row('Volume', 'volume', slider('volume', 0, 1)), row('Mouse speed', 'mouse', slider('mouse', ...MOUSE_RANGE)),
+      row('Volume', 'volume', slider('volume', 0, 1)), row(this.touch ? 'Aim speed' : 'Mouse speed', 'mouse', slider('mouse', ...MOUSE_RANGE)),
       row('Screen shake', 'shake', slider('shake', 0, 1)), row('Full-screen flashes', 'flashes', tick('flashes')),
       row('Larger text', 'large', tick('largeText')), row('Graphics quality', 'quality', quality),
       el('div', { class: 'row' }, button('Close', () => this.back(), true))));

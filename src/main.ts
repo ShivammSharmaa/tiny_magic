@@ -41,8 +41,10 @@ document.body.classList.toggle('touch', touch);
 const controls = new Controls(canvas, { touch });
 const touchLayer = new TouchLayer(controls);
 const listener = new Listener();
-const voice = new VoiceStatus(loadVoice);
-let hud = new Hud();
+const voice = new VoiceStatus(loadVoice, { touch });
+let hud = new Hud({ touch });
+/** On phones voice downloads only when asked for, unless it is already kept on the device. */
+let voiceAsked = !touch;
 let quality = new QualityControl(2);
 
 const game = {
@@ -99,7 +101,7 @@ const screens = new Screens({
     dropSession();
     void resume();
   },
-}, saved);
+}, saved, { touch });
 const turnNotice = el('div', { class: 'turn', role: 'alert' }, 'Turn your phone sideways');
 document.querySelector('#ui')!.append(hud.root, touchLayer.root, screens.root, voice.root, turnNotice);
 const portrait = matchMedia('(orientation: portrait)');
@@ -141,7 +143,7 @@ function play(world: World) {
   Object.assign(game, { world, waiting: null, over: 0, isNew: [], together: [], resultShown: false });
   world.paused = true;
   const old = hud;
-  hud = new Hud();
+  hud = new Hud({ touch });
   hud.flashes = saved.settings.flashes;
   old.root.replaceWith(hud.root);
   controls.aim = controls.pitch = 0;
@@ -259,8 +261,9 @@ controls.onStroke(stroke => submit(scoreRune(stroke, window.innerHeight), 'rune'
 // Starting and stopping the microphone takes a moment, so they run strictly one after another.
 let microphone: Promise<unknown> = Promise.resolve();
 controls.onChant(() => {
-  const draw = 'Hold the right mouse button and draw a rune instead.';
-  if (listener.state === 'loading') hud.note('Voice is still loading.', draw);
+  const draw = touch ? 'Tap Draw and trace a rune instead.' : 'Hold the right mouse button and draw a rune instead.';
+  if (!voiceAsked) hud.note('Voice is off. Pause to turn it on.', draw);
+  else if (listener.state === 'loading') hud.note('Voice is still loading.', draw);
   else if (listener.state === 'failed') hud.note('Voice isn’t available.', draw);
   else if (!listener.microphone) stopFor(() => screens.microphone());
   else {
@@ -314,6 +317,7 @@ listener.onState = (state, detail) => {
 listener.onPartial = text => hud.listening(text);
 
 function loadVoice() {
+  voiceAsked = true;
   listener.load((got, total) => voice.progress(got, total)).catch(() => { /* onState has already explained it */ });
 }
 
@@ -385,9 +389,19 @@ if (joining) {
   history.replaceState(null, '', location.pathname + (import.meta.env.MODE === 'test' ? location.search.replace(/[?&]join=[^&]*/, '').replace(/^&/, '?') : ''));
   screens.join(joining.toUpperCase());
 } else screens.title();
-loadVoice();
+if (touch) void voiceKept().then(kept => kept ? loadVoice() : voice.offer(loadVoice));
+else loadVoice();
 requestAnimationFrame(frame);
 
 if (import.meta.env.MODE === 'test')
   Object.assign(window, { __tiny: { get world() { return game.world; }, set random(fn: () => number) { game.random = fn; }, listener, controls, view, saved,
     get online() { return net.online; }, get session() { return net.session; } } });
+
+/** Whether voice files from an earlier visit are kept on this device. */
+async function voiceKept(): Promise<boolean> {
+  try {
+    return (await (await caches.open('tiny-magic-voice')).keys()).length > 0;
+  } catch {
+    return false;
+  }
+}

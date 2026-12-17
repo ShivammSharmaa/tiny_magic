@@ -107,3 +107,38 @@ test('everything fits a sideways phone screen', async ({ page }) => {
   await tapButton(page, 'Pause');
   await allInside(page);
 });
+
+test('on a phone voice waits to be asked', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', r => { if (/:\d+\/voice\//.test(r.url())) asked.push(r.url()); });
+  await open(page, { realMouse: true, voice: true });
+  await page.waitForTimeout(3000);
+  expect(asked).toEqual([]);
+  await expect(page.getByTestId('voice')).toContainText('43 MB');
+  await tapButton(page, 'Turn on voice');
+  await expect.poll(() => asked.some(u => u.includes('voice/manifest.json'))).toBe(true);
+});
+
+test('phone menus and hints speak of touch', async ({ page }) => {
+  await open(page, { realMouse: true });
+  await tapButton(page, 'Settings');
+  await expect(page.getByText('Aim speed')).toBeVisible();
+  await expect(page.getByText('Mouse speed')).toHaveCount(0);
+  await tapButton(page, 'Close');
+  await practiseByTouch(page);
+  await expect(page.getByText('Hold Chant to speak, or tap Draw to trace a rune')).toBeVisible();
+  await expect(page.getByText(/Press Enter/)).toHaveCount(0);
+  await tapButton(page, 'Pause');
+  await expect(page.getByRole('dialog')).toContainText('Left thumb to move');
+  await expect(page.getByRole('dialog')).not.toContainText('mouse');
+});
+
+test('on a phone that already has the voice files, voice loads without asking', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', r => { if (/:\d+\/voice\//.test(r.url())) asked.push(r.url()); });
+  await open(page, { realMouse: true, voice: true });
+  await page.evaluate(async () => { await (await caches.open('tiny-magic-voice')).put('/voice/engine.bin?test', new Response('kept')); });
+  await page.reload();
+  await expect.poll(() => asked.some(u => u.includes('voice/manifest.json'))).toBe(true);
+  await page.evaluate(() => caches.delete('tiny-magic-voice'));
+});
