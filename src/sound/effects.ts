@@ -72,7 +72,13 @@ const SOUNDS: Record<SoundName, Layer[]> = {
   flare: [hiss(1200, 6000, 0.3, 0, 0.6, 0.05), tone('triangle', 988, 2637, 0.25, 0, 0.18), tone('sine', 3136, 3136, 0.8, 0.22, 0.07)],
   mine: [tone('square', 1200, 1200, 0.04, 0, 0.1), tone('square', 1200, 1200, 0.04, 0.22, 0.1), tone('square', 1200, 1200, 0.04, 0.44, 0.1), hiss(300, 180, 0.12, 0, 0.5)],
   lighthouse: [tone('sawtooth', 131, 131, 1.6, 0, 0.14), tone('sawtooth', 132.5, 132.5, 1.6, 0, 0.14), tone('sine', 65, 65, 1.8, 0, 0.4), tone('triangle', 1047, 1047, 1, 0.5, 0.12)], // a foghorn, then the lamp
+  ancestor: [tone('sine', 294, 294, 0.5, 0, 0.26, 0.08), tone('sine', 392, 392, 0.8, 0.38, 0.26, 0.08), tone('triangle', 588, 588, 0.6, 0.4, 0.05, 0.1)], // someone hums two notes
+  bonewall: [0, 1, 2, 3, 4, 5].map(i => tone('triangle', [420, 520, 380, 610, 460, 560][i], [360, 450, 330, 520, 400, 480][i], 0.1, i * 0.055, 0.2, 0.002)).concat(hiss(260, 140, 0.35, 0, 0.6, 0.02)), // wood that rattles
+  whisper: [hiss(1500, 700, 0.9, 0, 0.35, 0.3), hiss(2600, 1300, 0.7, 0.25, 0.2, 0.25), tone('sine', 220, 196, 1, 0.1, 0.1, 0.3)],
+  procession: [523, 440, 392, 440, 587].flatMap((n, i) => [tone('sine', n, n, 1, i * 0.42, 0.2, 0.004), tone('triangle', n * 2.76, n * 2.76, 0.4, i * 0.42, 0.04, 0.002)]), // a slow tune of five bells
   // Weapons. They are heard often, so they are short and soft.
+  ring: [tone('sine', 880, 878, 0.4, 0, 0.13, 0.003), tone('sine', 2429, 2420, 0.16, 0, 0.035, 0.002)],
+  toll: [tone('sine', 330, 328, 1.2, 0, 0.3, 0.004), tone('sine', 660, 657, 0.8, 0, 0.12, 0.004), tone('triangle', 911, 905, 0.5, 0, 0.05, 0.002), tone('sine', 165, 164, 1, 0, 0.2, 0.01)],
   bolt: [tone('triangle', 988, 1480, 0.09, 0, 0.1), hiss(2600, 5200, 0.12, 0, 0.16, 0.01)], // a pen stroke
   beam: [tone('triangle', 494, 494, 0.4, 0, 0.12), tone('triangle', 740, 740, 0.4, 0.05, 0.12), tone('triangle', 988, 988, 0.4, 0.1, 0.12), hiss(1800, 4600, 0.4, 0.08, 0.35, 0.05)],
   echo: [tone('triangle', 1480, 988, 0.12, 0, 0.1)],

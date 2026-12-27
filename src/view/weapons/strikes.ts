@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { ahead, distance } from '../../game/combat';
-import { POUND_REACH, SWEEP_REACH, type Strike } from '../../game/weapons';
+import { ahead, angleTo, distance } from '../../game/combat';
+import { POUND_REACH, RING_DEGREES, RING_REACH, SWEEP_REACH, type Strike } from '../../game/weapons';
 import { seenBy } from '../../game/duel';
 import type { GameEvent, World } from '../../game/world';
+import { ivory, oneBone, relative, spirit } from '../family';
 import { burst, part, UP } from '../look';
 import type { SpellView } from '../spell-view';
 import { magicCircle } from './circle';
@@ -18,6 +19,8 @@ const DART = kept(new THREE.OctahedronGeometry(0.13).scale(0.7, 0.7, 2.4)), DART
 const FLAME = kept(new THREE.IcosahedronGeometry(0.15, 1).scale(0.85, 1.35, 0.85)), FLAME_GLOW = kept(new THREE.IcosahedronGeometry(0.27, 1).scale(0.9, 1.25, 0.9));
 const RAY = kept(new THREE.CylinderGeometry(1, 1, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, -0.5)), RING = kept(new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2));
 const HEAD = kept(new THREE.IcosahedronGeometry(0.17, 1)), TAIL = kept(new THREE.ConeGeometry(0.15, 0.5, 7).rotateX(Math.PI / 2).translate(0, 0, 0.27)), EYE = kept(new THREE.IcosahedronGeometry(0.034, 0));
+/** A piece of a ring as wide as the bell is heard, open towards -z. */
+const ARC = kept(new THREE.RingGeometry(0.9, 1, 30, 1, Math.PI / 2 - (RING_DEGREES * Math.PI) / 360, (RING_DEGREES * Math.PI) / 180).rotateX(-Math.PI / 2));
 const ROOT = kept(new THREE.ConeGeometry(0.17, 1.5, 5).translate(0, 0.55, 0));
 
 /** A crescent that lies flat and opens to -z. It is drawn from one end to the other, so it can be swept out. */
@@ -92,6 +95,23 @@ export class StrikeView {
       root.add(...rings);
       this.leave(root, g.x, 0, g.z, 0.9, t => rings.forEach((r, i) => { r.scale.setScalar(3.4 - burst(t) * (1.3 + i * 0.35)); r.material.opacity = 0.9 * (1 - t); r.rotation.y = t * 3 * (i % 2 ? 1 : -1); }));
       this.dust.scatter(g.x, 2, g.z, 60, { colors: [0xd8c8ff, 0xffffff], width: 3, speed: 3, size: 0.12, life: 0.9, pull: -0.6 });
+    }
+    for (const e of events) {
+      const x = Number(e.x), z = Number(e.z);
+      if (e.type === 'knell') this.spark(x, z, 0xffe3a0, 1.3, 1.2);
+      if (e.type === 'kinship') { // the one who stepped in is seen for a moment longer, in front of the wizard, and then rests
+        const p = w.players.find(q => q.id === e.who), ghost = new THREE.Mesh(relative(0), spirit()), ring = part(RING, 0xc9f2d8, 0.9, 0, 0.1), both = new THREE.Group(), at = p ?? { x, z }, way = p ? angleTo(p, g) : 0, before = ahead(at, way, 0.8);
+        ghost.rotation.y = -way;
+        both.add(ghost, ring);
+        this.leave(both, before.x, 0, before.z, 0.9, t => { ghost.position.y = burst(t) * 0.9; ghost.scale.setScalar(1 + t * 0.15); ghost.material.opacity = 0.85 * (1 - t); ring.scale.setScalar(0.5 + burst(t) * 1.6); ring.material.opacity = 0.9 * (1 - t); });
+        this.dust.scatter(before.x, 1.1, before.z, 40, { colors: [0xc9f2d8, 0xf2b93c], width: 1.2, speed: 2, size: 0.12, life: 1, pull: 0.8 });
+      }
+      if (e.type === 'bone') { // it turns over and over on its way to the boss
+        const bone = new THREE.Mesh(oneBone(), ivory()), far = distance({ x, z }, g), way = angleTo({ x, z }, g), all = new THREE.Group();
+        all.add(bone);
+        all.rotation.y = -way;
+        this.leave(all, x, 0, z, 0.38, t => { bone.position.set(0, 1.4 + Math.sin(t * Math.PI) * 1.2, -t * far); bone.rotation.x = -t * 14; });
+      }
     }
   }
 
@@ -222,6 +242,20 @@ export class StrikeView {
         });
         this.dust.scatter(at.x, 0.3, at.z, 70, { colors: [0xc9ab8d, 0x9bdc5c, color], width: 4.5, speed: 4, size: 0.18, life: 0.8, pull: -4 });
       } };
+      case 'ring': case 'toll': { // sound running out over the ground, in one wave or three
+        const toll = s.kind === 'toll', waves = (toll ? [0, 0.16, 0.32] : [0, 0.2]).map((late, i) => ({ late, m: part(ARC, i % 2 ? WHITE : color, 0.9, 0, i * 0.03) })), all = new THREE.Group();
+        all.add(...waves.map(v => v.m));
+        all.rotation.y = -s.angle;
+        this.leave(all, s.x, toll ? 0.5 : UP - 0.25, s.z, toll ? 0.75 : 0.42, t => {
+          for (const { late, m } of waves) {
+            const k = Math.max(0, (t - late) / (1 - late));
+            m.scale.setScalar(0.4 + burst(k * 1.2) * (RING_REACH - 0.2));
+            m.material.opacity = k ? (toll ? 0.95 : 0.7) * (1 - k) : 0;
+          }
+        });
+        if (toll) { const at = ahead(s, s.angle, 1); this.dust.scatter(at.x, 1.1, at.z, 34, { colors: [color, 0xf2b93c], width: 1, speed: 3, size: 0.12, life: 0.7, pull: -0.8 }); }
+        return { ...blank, update: () => {} };
+      }
       case 'flame': {
         const fire = part(FLAME, WHITE), glow = part(FLAME_GLOW, color, 0.5), soul = ghost(SOUL, 0.8);
         soul.root.visible = false;

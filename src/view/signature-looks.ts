@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { RUNE_SHAPES } from '../casting/rune';
 import { angleTo, distance } from '../game/combat';
-import type { Effect } from '../game/effects';
-import { BEAM_FAST, BEAM_FIRST, BEAM_RANGE, BEAM_TURN, BOLT_GAP, CUT_GAP, DOOM_SECONDS, ECLIPSE_RADIUS, FOREST_RADIUS, LANTERN_RANGE, LIT_RADIUS, MINE_ARMS, MINE_FEELS, RUNESTORM_RADIUS, SHOT_EVERY, STILL_RADIUS, TETHER_FAR, TETHER_RANGE } from '../game/signatures';
+import { WALL_WIDTH, type Effect } from '../game/effects';
+import { BEAM_FAST, BEAM_FIRST, BEAM_RANGE, BEAM_TURN, BOLT_GAP, CUT_GAP, DOOM_SECONDS, ECLIPSE_RADIUS, FOREST_RADIUS, LANTERN_RANGE, LIT_RADIUS, ANCESTOR_EVERY, MINE_ARMS, MINE_FEELS, RUNESTORM_RADIUS, SHOT_EVERY, STILL_RADIUS, TETHER_FAR, TETHER_RANGE, WALKERS, WALK_GAP, WALK_SECONDS } from '../game/signatures';
 import type { RuneId, SignatureId } from '../spells';
-import { burst, circle, fadeEnds, part, solid, spread, swirl, UP, type Look } from './look';
+import { boneWall, ivory, relative, spirit, walker } from './family';
+import { burst, circle, fadeEnds, part, solid, spread, sway, swirl, UP, type Look } from './look';
 import { colorOf } from './spell-colors';
 
 const BRASS = 0xc98f4e, DARK = 0x4a3a44, CREAM = 0xfff0d2;
@@ -302,6 +303,67 @@ export function signatureLook(kind: SignatureId, e: Effect): Look {
         rim.material.opacity = 0.6 * fadeEnds(t); pool.material.opacity = 0.1 * fadeEnds(t);
       } };
     }
+    case 'ancestor': { // one of the family, with a light where the heart is
+      const body = add(new THREE.Mesh(relative(e.id), spirit())), heart = add(part(new THREE.IcosahedronGeometry(0.2, 1), 0xffe3a0, 0, 0, 0.95));
+      return { root, update(f) {
+        const since = f.age - f.stage * ANCESTOR_EVERY, leap = f.stage ? Math.sin(Math.min(1, since / 0.42) * Math.PI) : 0, seen = Math.min(1, f.age * 2.2, (f.life - f.age) * 1.4);
+        root.scale.setScalar(1);
+        body.position.set(0, 0.12 + Math.sin(f.age * 2.6 + f.id) * 0.1 * sway.much + (1 - burst(f.age * 1.6)) * -0.6, -leap * 0.55);
+        body.rotation.set(-leap * 0.4, 0, Math.sin(f.age * 1.7 + f.id) * 0.07 * sway.much);
+        body.material.opacity = 0.9 * seen;
+        heart.position.set(0, body.position.y + 0.85, body.position.z);
+        heart.scale.setScalar(1 + leap * 0.9);
+        heart.material.opacity = (0.35 + leap * 0.4) * seen;
+      } };
+    }
+    case 'bonewall': {
+      const wall = add(new THREE.Mesh(boneWall(WALL_WIDTH), ivory())), line = e.twist ? add(part(new THREE.PlaneGeometry(WALL_WIDTH, 2.4).rotateX(-Math.PI / 2).translate(0, 0.07, 1.6), 0x9be36f, 0.25)) : null;
+      wall.castShadow = true;
+      let hits = e.stage, shook = 9;
+      return { root, update(f, t) {
+        if (f.stage !== hits) { hits = f.stage; shook = f.age; }
+        const jolt = f.age >= shook ? flash(f.age - shook, 0.3) : 0, up = burst(f.age * 3.4) * Math.min(1, (1 - t) * 9);
+        wall.scale.set(1, Math.max(0.01, up), 1);
+        wall.position.set(Math.sin(f.age * 60) * 0.05 * jolt * sway.much, 0, jolt * 0.12);
+        if (line) line.material.opacity = 0.25 * fadeEnds(t);
+      } };
+    }
+    case 'whisper': { // rings of breath round the boss's head, that close when it is broken off
+      const rings = spread(3).map(i => add(part(swirl(1.6 + i * 0.45, 0.075, 4, 40, Math.PI * 1.7).rotateX(Math.PI / 2), i === 1 ? CREAM : color, 0.9)));
+      const wave = add(part(new THREE.RingGeometry(0.88, 1, 40).rotateX(-Math.PI / 2), color, 0, 0, 0.14));
+      for (const r of rings) { r.material.depthTest = false; r.renderOrder = 5; } // they can be seen through the boss
+      return { root, update(f, t) {
+        const after = f.stage ? 1 - Math.max(0, f.life - f.age) / 0.6 : 0, open = burst(f.age * 2);
+        root.scale.setScalar(1);
+        root.rotation.y = 0;
+        rings.forEach((r, i) => {
+          r.rotation.y = f.age * (1.1 + i * 0.5) * (i % 2 ? -1 : 1);
+          r.rotation.x = 0.42 - i * 0.2; r.rotation.z = (i - 1) * 0.16; // tipped, so that they show from the front
+          r.position.y = 2.5 + i * 0.5 + Math.sin(f.age * 1.8 + i) * 0.12 * sway.much;
+          r.scale.setScalar((2 - open) * (f.stage ? 1 - burst(after) * 0.75 : 1));
+          r.material.opacity = f.stage ? 1 - after : 0.72 * Math.min(1, open, (1 - t) * 8);
+        });
+        wave.scale.setScalar(0.5 + burst(f.stage ? after : f.age * 1.6) * 3.4);
+        wave.material.opacity = 0.8 * (f.stage ? 1 - after : Math.max(0, 1 - f.age * 1.6));
+      } };
+    }
+    case 'procession': { // each walks from behind her through the boss, and fades beyond it
+      const shape = walker(), family = spread(WALKERS).map(() => add(new THREE.Mesh(shape, spirit()))), road = add(part(new THREE.PlaneGeometry(1.5, 1).rotateX(-Math.PI / 2).translate(0, 0.07, -0.5), color, 0));
+      return { root, update(f, t, w) {
+        const g = w.golem, way = g ? angleTo(f, g) : f.angle, far = g ? distance(f, g) : 10, seen = fadeEnds(t);
+        root.scale.setScalar(1);
+        root.rotation.y = -way;
+        road.scale.z = far * burst(f.age * 0.9);
+        road.material.opacity = 0.2 * seen;
+        family.forEach((m, i) => {
+          const k = (f.age - i * WALK_GAP) / WALK_SECONDS;
+          m.visible = k > 0 && k < 1.45;
+          m.position.set((i % 2 ? 0.55 : -0.55) * Math.max(0, 1 - k * 0.7), 0.1 + Math.sin(f.age * 3.2 + i * 1.7) * 0.1 * sway.much, -k * far);
+          m.rotation.z = Math.sin(f.age * 2.2 + i) * 0.08 * sway.much;
+          m.material.opacity = 0.92 * Math.min(1, k * 5, (1.45 - k) * 2.6) * Math.min(1, (1 - t) * 8);
+        });
+      } };
+    }
   }
 }
 /** A lantern's light, redder when Fire has changed it. */
@@ -327,5 +389,9 @@ export function shedSignature(kind: SignatureId, e: Effect, dt: number, fresh: b
     case 'flare': around(130 * dt, 0.3, 1.6, 1, 0.09, 0.4, -1); break;
     case 'mine': if (fresh) around(16, 0.4, 0.4, 1.5, 0.09, 0.4, -3); break;
     case 'lighthouse': if (fresh) around(60, 1, 0.6, 3, 0.2, 0.7, -4, 0xc9ab8d); around(20 * dt, LIT_RADIUS, 2.5, 0.2, 0.07, 1.1, 0.5); break;
+    case 'ancestor': if (fresh) around(34, 0.6, 1.6, 1.2, 0.12, 0.8, 1.2); around(5 * dt, 0.5, 1.2, 0.2, 0.08, 1.1, 0.5); break;
+    case 'bonewall': if (fresh) around(50, WALL_WIDTH / 2, 0.5, 3, 0.16, 0.6, -5, 0xc9ab8d); else if (e.twist) around(14 * dt, WALL_WIDTH / 2, 0.8, 0.3, 0.09, 1.1, 0.8, 0x9be36f); break;
+    case 'whisper': around((e.stage ? 160 : 12) * dt, 1.5, 3.4, 0.5, 0.1, 0.9, 0.6); break;
+    case 'procession': around(26 * dt, 1.4, 2, 0.4, 0.11, 1.4, -0.7, 0xf2b93c); break;
   }
 }

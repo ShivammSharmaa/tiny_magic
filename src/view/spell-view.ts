@@ -477,7 +477,7 @@ function build(kind: SpellKind, e: Effect, w: World): Look {
 
 /** Lasting spells that glow only a little. */
 const SOFT: ReadonlySet<SpellKind> = new Set(['stone', 'steam', 'phoenix', 'tailwind', 'overcharge', 'bubble', 'bloom', 'sprout', 'snowman', 'raingarden', 'petalstorm',
-  'stillness', 'doom', 'eclipse', 'barkskin', 'tether', 'heartwood', 'lantern', 'mine', 'lighthouse', 'parry']);
+  'stillness', 'doom', 'eclipse', 'barkskin', 'tether', 'heartwood', 'lantern', 'mine', 'lighthouse', 'parry', 'ancestor', 'bonewall', 'whisper', 'procession']);
 
 /** Draws every spell in the world: one look per spell, plus shared particles and one shared light. */
 export class SpellView {

@@ -1,8 +1,8 @@
 # Characters, weapons, elements and signature spells
 
-How the four characters, their weapons, the three-element builds and the sixteen signature spells work, how they were balanced, and what was measured. The tables marked *from the code* are made from the numbers the game uses. Why it was built this way is in [the design of the characters](superpowers/specs/2026-12-24-characters-and-elements-design.md) and [of the weapons](superpowers/specs/2026-12-24-weapons-design.md).
+How the five characters, their weapons, the three-element builds and the twenty signature spells work, how they were balanced, and what was measured. The tables marked *from the code* are made from the numbers the game uses. Why it was built this way is in [the design of the characters](superpowers/specs/2026-12-24-characters-and-elements-design.md) , [of the weapons](superpowers/specs/2026-12-24-weapons-design.md) and [of Mora](superpowers/specs/2026-12-27-mora-design.md).
 
-**A build** is one character with exactly three different elements. There are 4 × 35 = 140. A build has 13 spells: the character's own four, and three for each element. Nothing else can be cast, and voice and drawing only look for those 13.
+**A build** is one character with exactly three different elements. There are 5 × 35 = 175. A build has 13 spells: the character's own four, and three for each element. Nothing else can be cast, and voice and drawing only look for those 13.
 
 ## Where things are
 
@@ -10,11 +10,11 @@ How the four characters, their weapons, the three-element builds and the sixteen
 |---|---|
 | Characters and their passives | `src/game/characters.ts` |
 | What each element gives, takes, resists and fears; harmonies, clashes and constellations | `src/game/attunement.ts` |
-| Mana, cooldown, range, damage and text of all 37 spells | `src/game/spellbook.ts` |
+| Mana, cooldown, range, damage and text of all 41 spells | `src/game/spellbook.ts` |
 | Works out a build once, and keeps it | `src/game/loadout.ts` |
 | Boons, wards, bonuses and attunement | `src/game/boons.ts` |
-| What the 16 signature spells do | `src/game/signatures.ts` |
-| What the four weapons do | `src/game/weapons.ts` |
+| What the 20 signature spells do | `src/game/signatures.ts` |
+| What the five weapons do | `src/game/weapons.ts` |
 | Damage dealt and taken | `src/game/combat.ts` |
 | The choosing screen | `src/ui/character-screen.ts`, `src/view/stage.ts` |
 | How the characters, their weapons and their spells look | `src/view/outfits/`, `src/view/weapons/`, `src/view/signature-looks.ts` |
@@ -25,21 +25,21 @@ How the four characters, their weapons, the three-element builds and the sixteen
 
 *From the code.*
 
-|  | Arlo, the Rune Runner | Sable, the Veiled Oracle | Linden, the Grove Warden | Wick, the Lamplighter |
-|---|---|---|---|---|
-| Role | Skirmisher | Controller | Guardian | Tinkerer |
-| How to play | Hang circles in the air with your grimoire, dodge late, then cast through all of them. | Keep your three orbs moving, hold your spells and let them grow, then let everything go at once. | Step in close with your staff, keep everyone on their feet and wear the boss down. | Set up turrets and mines, and gather souls in your lanterns while they work. |
-| Strengths | The fastest feet; Hits hardest right after a dodge; Turns the boss’s blows back at it | Slows shots and bosses; Held spells grow stronger; Takes back a mistake | The most health; Heals and shields friends; Gets fallen friends up | Devices fight beside you; Mana to spare; Blunts the boss’s blows |
-| Weaknesses | The least health; Weak from far away; Cannot heal friends | Little health; Needs time to set up; Slow on their feet | Weakest spells; Slow on their feet; Fights take longer | Devices stay where they are put; Slow to get going; Weak without a plan |
-| Health | 90 | 95 | 110 | 100 |
-| Speed | 110% | 95% | 93% | 100% |
-| Spell strength | 100% | 110% | 90% | 95% |
-| Mana | 100 | 120 | 110 | 100 |
-| Mana each second | 6 | 6 | 6 | 7 |
-| Passive | **Momentum**: After a dodge, your next spell within 2.5 seconds hits 20% harder. | **Patience**: A spell you hold grows 4% stronger each second, up to 20%. | **Overgrowth**: Healing you don’t need becomes a ward that takes up to 15 damage. | **Spare parts**: Whenever a lantern or mine of yours is used up, you get back 8 mana and a ward that takes 7 damage. |
-| Favours | Fire, Wind | Frost, Water | Nature, Stone | Lightning, Fire |
-| Strained | Stone | Nature | Fire | Water |
-| Suggested elements | Fire + Wind + Lightning | Frost + Water + Stone | Nature + Stone + Water | Lightning + Fire + Stone |
+|  | Arlo, the Rune Runner | Sable, the Veiled Oracle | Linden, the Grove Warden | Wick, the Lamplighter | Mora, the Bone Listener |
+|---|---|---|---|---|---|
+| Role | Skirmisher | Controller | Guardian | Tinkerer | Summoner |
+| How to play | Hang circles in the air with your grimoire, dodge late, then cast through all of them. | Keep your three orbs moving, hold your spells and let them grow, then let everything go at once. | Step in close with your staff, keep everyone on their feet and wear the boss down. | Set up turrets and mines, and gather souls in your lanterns while they work. | Call your ancestors, ring the bell to spur them on, and let one take the blow you can’t dodge. |
+| Strengths | The fastest feet; Hits hardest right after a dodge; Turns the boss’s blows back at it | Slows shots and bosses; Held spells grow stronger; Takes back a mistake | The most health; Heals and shields friends; Gets fallen friends up | Devices fight beside you; Mana to spare; Blunts the boss’s blows | Ancestors fight beside you; Softens blows; Spoils the boss’s plans |
+| Weaknesses | The least health; Weak from far away; Cannot heal friends | Little health; Needs time to set up; Slow on their feet | Weakest spells; Slow on their feet; Fights take longer | Devices stay where they are put; Slow to get going; Weak without a plan | Little health; Weak while nobody is with you; Slow to start |
+| Health | 90 | 95 | 110 | 100 | 95 |
+| Speed | 110% | 95% | 93% | 100% | 97% |
+| Spell strength | 100% | 110% | 90% | 95% | 95% |
+| Mana | 100 | 120 | 110 | 100 | 110 |
+| Mana each second | 6 | 6 | 6 | 7 | 6 |
+| Passive | **Momentum**: After a dodge, your next spell within 2.5 seconds hits 20% harder. | **Patience**: A spell you hold grows 4% stronger each second, up to 20%. | **Overgrowth**: Healing you don’t need becomes a ward that takes up to 15 damage. | **Spare parts**: Whenever a lantern or mine of yours is used up, you get back 8 mana and a ward that takes 7 damage. | **Kinship**: When a blow would land on you, the nearest ancestor you have called takes half of it, and goes to rest. |
+| Favours | Fire, Wind | Frost, Water | Nature, Stone | Lightning, Fire | Frost, Stone |
+| Strained | Stone | Nature | Fire | Water | Lightning |
+| Suggested elements | Fire + Wind + Lightning | Frost + Water + Stone | Nature + Stone + Water | Lightning + Fire + Stone | Frost + Stone + Water |
 
 A favoured element's spells are 10% stronger. The strained one's are 10% weaker and cost 20% more mana.
 
@@ -47,14 +47,14 @@ A favoured element's spells are 10% stronger. The strained one's are 10% weaker 
 
 *From the code.*
 
-|  | Arlo | Sable | Linden | Wick |
-|---|---|---|---|---|
-| Weapon | **Grimoire of Lost Letters** | **Three Moons** | **Elderbough** | **Moth Lanterns** |
-| Attack | Opens a magic circle that fires a quick bolt for 1.2 damage. Right after a dodge it is a beam through three circles, for 3. | Sends the next orb to the boss and back, for 1.6 damage. The closer you are, the sooner it returns. | A wide swing for 2.4 damage. You have to be close. | The lanterns take turns to throw a flame that finds the boss by itself, for 1.2 damage. |
-| Three hits | Each hit leaves a circle hanging in the air, up to three. | When all three have hit within 4 seconds, the boss is slowed for 1.5. | Every third hit in a row is a ground slam for 4 damage, 5 steps around, that heals you and friends close by for 1.5 and crushes saplings. | Each hit brings a soul back. With three, the next attack lets them all loose for 2.2 damage each, and gives you 6 mana. |
-| With spells | Your next spell flies through the circles, and each fires after it for 2.2 damage in that spell’s element. | Letting go of a spell sends every orb at hand after it. | The swing after a spell is a ground slam at once. | Every spell you let go catches a soul too. |
-| One attack every | 0.55 s | 0.4 s | 0.8 s | 0.75 s |
-| Reach | 9 steps | 14 steps | 3.6 steps | Finds the boss |
+|  | Arlo | Sable | Linden | Wick | Mora |
+|---|---|---|---|---|---|
+| Weapon | **Grimoire of Lost Letters** | **Three Moons** | **Elderbough** | **Moth Lanterns** | **Evening Bell** |
+| Attack | Opens a magic circle that fires a quick bolt for 1.2 damage. Right after a dodge it is a beam through three circles, for 3. | Sends the next orb to the boss and back, for 1.6 damage. The closer you are, the sooner it returns. | A wide swing for 2.4 damage. You have to be close. | The lanterns take turns to throw a flame that finds the boss by itself, for 1.2 damage. | A ring of sound in front of you for 1.5 damage. |
+| Three hits | Each hit leaves a circle hanging in the air, up to three. | When all three have hit within 4 seconds, the boss is slowed for 1.5. | Every third hit in a row is a ground slam for 4 damage, 5 steps around, that heals you and friends close by for 1.5 and crushes saplings. | Each hit brings a soul back. With three, the next attack lets them all loose for 2.2 damage each, and gives you 6 mana. | Every third hit is a deep toll for 2.4 damage, and each ancestor beside the boss strikes at once for 1.6. |
+| With spells | Your next spell flies through the circles, and each fires after it for 2.2 damage in that spell’s element. | Letting go of a spell sends every orb at hand after it. | The swing after a spell is a ground slam at once. | Every spell you let go catches a soul too. | Every spell you let go counts as a hit. |
+| One attack every | 0.55 s | 0.4 s | 0.8 s | 0.75 s | 0.7 s |
+| Reach | 9 steps | 14 steps | 3.6 steps | Finds the boss | 6 steps, wide |
 
 A click attacks if no spell is held, and lets go the first spell if one is. Holding the button for a quarter of a second, or pressing F, attacks in either case. A click up to 0.25 seconds too early still counts.
 
@@ -66,6 +66,7 @@ A click attacks if no spell is held, and lets go the first spell if one is. Hold
 - **Sable** chooses the distance. Close by, the orbs are back sooner and all three hit within 4 seconds, which slows the boss. Far away it is safer and slower. A spell sends every orb that is at hand, so it pays to have them home before letting go.
 - **Linden** has to be within 3.6 steps, where the boss hits hardest. Two swings and a slam keep everyone close by on their feet, and casting gives a slam at once, so spells and swings take turns.
 - **Wick** never has to aim, and can keep out of the way. The choice is when to let the souls loose: at once for damage, or when mana is short, since they bring 6 back.
+- **Mora** has company. Call an ancestor early, stay within 6 steps and keep the bell going, since each toll makes everyone beside the boss strike at once. An ancestor who takes a blow is gone, so a dodge is worth more than it looks.
 
 ## Spells
 
@@ -108,6 +109,15 @@ The time to take effect is counted from letting the spell go. It is flight or bu
 | **Blinding flare**<br>*snap sudden candle and blind* | control | A flash in the eyes. For 5 seconds the boss’s blows hurt 35% less. **With Lightning:** It stuns the boss for a second as well. | 10 | 16 steps | Blinded: deals 35% less for 5 seconds | 16 | 9 s | Flies 22 steps a second | A white star and a flash | A whistle and a ring |
 | **Clockwork mine**<br>*hide copper engine and explode* | area | A ticking box that waits 15 seconds and goes off when the boss comes near. You can have two at once. **With Stone:** The blast leaves the boss open, so it takes 20% more damage for 4 seconds. | 19 | 8 steps, 3 around | – | 20 | 6 s | Armed after 0.8 s | A brass box with a light that blinks faster as the boss comes near | Three ticks, then a boom |
 | **Great lighthouse**<br>*shine tallest beacon and reveal* | ultimate | A lighthouse stands for 10 seconds. Its beam sweeps across the boss, and wizards close to it cast harder and recharge faster. **With Wind:** The beam turns half as fast again. | 32 | 12 steps from it | Lit: spells 10% stronger, faster recharge | 60 | 48 s | First sweep after 1 s, then every 2 s | A striped lighthouse with a turning beam | A foghorn and a lamp being lit |
+
+#### Mora
+
+| Spell | Kind | What it does | Damage | Range | Leaves | Mana | Cooldown | Time to take effect | Looks like | Sounds like |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Call ancestor**<br>*invite patient grandmother and follow* | attack | An ancestor walks up to the boss and strikes it for 14 seconds. You can have two at once. **With Water:** They stay for 20 seconds. | 23 | Finds the boss | – | 24 | 8 s | Walks 5 steps a second, then strikes every 1.6 s | A soft, pale shape with a teapot, a fishing rod or a book | Someone hums two notes |
+| **Bone wall**<br>*stack hollow bones and shelter* | defence | A wall of bones for 6 seconds. It shelters everyone behind it from rocks and breath, and throws a bone back for each, up to three. **With Nature:** Wizards behind it heal 2 a second. | – | 3 steps ahead, 6 wide | Stops rocks and breath | 20 | 12 s | At once | Big, smooth, creamy bones with moss at the foot | A wooden rattle |
+| **Grave whisper**<br>*hush buried voices and listen* | control | A voice from long ago calls the boss’s name. Its next attack within 8 seconds breaks off by itself. **With Frost:** The boss also stands frozen for a second as it breaks off. | 10 | 14 steps | Next attack broken off | 20 | 14 s | At once, then 0.4 s into the next attack | Three pale rings round the boss’s head that close when the attack breaks off | A breath without words |
+| **Night procession**<br>*guide midnight family and sing* | ultimate | Seven ancestors with lanterns walk through the boss, one after another. For 8 seconds they also take half of the next three blows on anyone in your team. **With Fire:** Their lanterns set the boss alight. | 38 | 16 steps | Halves three blows on the team | 60 | 48 s | Each walks for 1.4 s, 0.9 s apart | Seven pale shapes with paper lanterns, and petals behind them | A slow tune of five bells |
 
 #### Fire
 
@@ -248,7 +258,7 @@ An Overcharge (× 1.75) and merging (× 1.5, or × 1.875 for a clash) are applie
 
 **Damage to the boss**: `cast strength × the spell's damage × the boss's weakness × 1.5 for lightning on a soaked boss (1.65 with Conductor) × its own defence × 1.2 if it is open × 1.15 with Last spark below half health`.
 
-**Damage to a wizard**: `the blow × elements × 0.7 with Bark skin × 0.65 from a blinded boss`, and never less than 40% of the blow. *Elements* is 1, less 0.12 for each of the build's elements that resists the blow, plus 0.12 for each that fears it, less 0.08 with Old roots, kept between 0.7 and 1.35. A ward takes what is left before health does.
+**Damage to a wizard**: `the blow × elements × 0.7 with Bark skin × 0.65 from a blinded boss × 0.5 if an ancestor or a Night procession takes the other half`, and never less than 40% of the blow. *Elements* is 1, less 0.12 for each of the build's elements that resists the blow, plus 0.12 for each that fears it, less 0.08 with Old roots, kept between 0.7 and 1.35. A ward takes what is left before health does.
 
 **Mana cost**: `cost × (1 + 0.10 with Lightning + 0.20 if strained + 0.15 if it clashes)`, rounded. A signature spell only pays Lightning's part.
 **Cooldown**: `cooldown × (1 + 0.10 with Nature − 0.10 with Wind)`.
@@ -259,7 +269,7 @@ What attacks count as: the golem's are stone, the dragon's fire, the titan's fro
 ### Stacking
 
 - The same boon again only makes it last until the later end. A bigger ward takes the place of a smaller one. They never add up.
-- One Bark skin, one Doom mark, one Life tether and one Parry at a time for each wizard, and one Doom mark on the boss for the whole team. Two lanterns and two mines at most.
+- One Bark skin, one Doom mark, one Life tether and one Parry at a time for each wizard, and one Doom mark on the boss for the whole team. Two lanterns, two mines and two ancestors at most. A blow is only ever halved once: a Night procession takes it before an ancestor does, and a blow of less than 4 uses up neither.
 - Two Hearts of the forest, or two Life tethers, do not heal the same friend twice as fast.
 - What a Doom mark gives back doesn't count towards a Doom mark. Attunement effects don't count towards a chain.
 - An ultimate can't be cast in the first 15 seconds of a fight.
@@ -268,43 +278,43 @@ What attacks count as: the golem's are stone, the dragon's fire, the titan's fro
 
 *From the code.* ▲ favoured, ▼ strained. The spells named are the character's own that this set changes. **Bold** is a constellation.
 
-| Elements | Helps | Costs | Arlo | Sable | Linden | Wick |
-|---|---|---|---|---|---|---|
-| Fire + Stone + Wind | Fanned flames | Stone + Wind | ▲▲▼ Rune volley, Runestorm | Doom mark | ▲▼ Stag spirit, Heart of the forest | ▲ Lantern turret, Clockwork mine, Great lighthouse |
-| Fire + Stone + Frost | Rampart | Fire + Frost | ▲▼ Runestorm | ▲ Still hour, Doom mark | ▲▼ Stag spirit, Bark skin | ▲ Lantern turret, Clockwork mine |
-| Fire + Stone + Lightning | Last spark | Stone + Lightning | ▲▼ Blade dash, Runestorm | Doom mark, Eclipse | ▲▼ Stag spirit | ▲▲ Lantern turret, Blinding flare, Clockwork mine |
-| Fire + Stone + Water | **The Forge** | Fire + Water | ▲▼ Runestorm | ▲ Doom mark, Rewind | ▲▼ Stag spirit, Life tether | ▲▼ Lantern turret, Clockwork mine |
-| Fire + Stone + Nature | Old roots | – | ▲▼ Parry, Runestorm | ▼ Doom mark | ▲▲▼ Stag spirit | ▲ Lantern turret, Clockwork mine |
-| Fire + Wind + Frost | Fanned flames | Fire + Frost | ▲▲ Rune volley, Runestorm | ▲ Still hour, Doom mark | ▼ Bark skin, Heart of the forest | ▲ Lantern turret, Great lighthouse |
-| Fire + Wind + Lightning | Fanned flames, Jet stream, Last spark, **The Tempest** | – | ▲▲ Blade dash, Rune volley, Runestorm | Doom mark, Eclipse | ▼ Heart of the forest | ▲▲ Lantern turret, Blinding flare, Great lighthouse |
-| Fire + Wind + Water | Fanned flames | Fire + Water | ▲▲ Rune volley, Runestorm | ▲ Doom mark, Rewind | ▼ Life tether, Heart of the forest | ▲▼ Lantern turret, Great lighthouse |
-| Fire + Wind + Nature | Fanned flames | – | ▲▲ Rune volley, Parry, Runestorm | ▼ Doom mark | ▲▼ Heart of the forest | ▲ Lantern turret, Great lighthouse |
-| Fire + Frost + Lightning | Last spark | Fire + Frost | ▲ Blade dash, Runestorm | ▲ Still hour, Doom mark, Eclipse | ▼ Bark skin | ▲▲ Lantern turret, Blinding flare |
-| Fire + Frost + Water | Deep cold | Fire + Water, Fire + Frost | ▲ Runestorm | ▲▲ Still hour, Doom mark, Rewind | ▼ Bark skin, Life tether | ▲▼ Lantern turret |
-| Fire + Frost + Nature | **The Four Seasons** | Fire + Frost, Frost + Nature | ▲ Parry, Runestorm | ▲▼ Still hour, Doom mark | ▲▼ Bark skin | ▲ Lantern turret |
-| Fire + Lightning + Water | Conductor, Last spark | Fire + Water | ▲ Blade dash, Runestorm | ▲ Doom mark, Rewind, Eclipse | ▼ Life tether | ▲▲▼ Lantern turret, Blinding flare |
-| Fire + Lightning + Nature | Last spark | – | ▲ Blade dash, Parry, Runestorm | ▼ Doom mark, Eclipse | ▲▼ | ▲▲ Lantern turret, Blinding flare |
-| Fire + Water + Nature | Spring tide | Fire + Water | ▲ Parry, Runestorm | ▲▼ Doom mark, Rewind | ▲▼ Life tether | ▲▼ Lantern turret |
-| Stone + Wind + Frost | Rampart, **The High Peak** | Stone + Wind | ▲▼ Rune volley | ▲ Still hour | ▲ Stag spirit, Bark skin, Heart of the forest | Clockwork mine, Great lighthouse |
-| Stone + Wind + Lightning | Jet stream | Stone + Wind, Stone + Lightning | ▲▼ Blade dash, Rune volley | Eclipse | ▲ Stag spirit, Heart of the forest | ▲ Blinding flare, Clockwork mine, Great lighthouse |
-| Stone + Wind + Water | – | Stone + Wind | ▲▼ Rune volley | ▲ Rewind | ▲ Stag spirit, Life tether, Heart of the forest | ▼ Clockwork mine, Great lighthouse |
-| Stone + Wind + Nature | Old roots | Stone + Wind | ▲▼ Rune volley, Parry | ▼ | ▲▲ Stag spirit, Heart of the forest | Clockwork mine, Great lighthouse |
-| Stone + Frost + Lightning | Rampart | Stone + Lightning | ▼ Blade dash | ▲ Still hour, Eclipse | ▲ Stag spirit, Bark skin | ▲ Blinding flare, Clockwork mine |
-| Stone + Frost + Water | Deep cold, Rampart | – | ▼ | ▲▲ Still hour, Rewind | ▲ Stag spirit, Bark skin, Life tether | ▼ Clockwork mine |
-| Stone + Frost + Nature | Old roots, Rampart | Frost + Nature | ▼ Parry | ▲▼ Still hour | ▲▲ Stag spirit, Bark skin | Clockwork mine |
-| Stone + Lightning + Water | Conductor | Stone + Lightning | ▼ Blade dash | ▲ Rewind, Eclipse | ▲ Stag spirit, Life tether | ▲▼ Blinding flare, Clockwork mine |
-| Stone + Lightning + Nature | Old roots, **The Standing Stones** | Stone + Lightning | ▼ Blade dash, Parry | ▼ Eclipse | ▲▲ Stag spirit | ▲ Blinding flare, Clockwork mine |
-| Stone + Water + Nature | Old roots, Spring tide | – | ▼ Parry | ▲▼ Rewind | ▲▲ Stag spirit, Life tether | ▼ Clockwork mine |
-| Wind + Frost + Lightning | Jet stream | – | ▲ Blade dash, Rune volley | ▲ Still hour, Eclipse | Bark skin, Heart of the forest | ▲ Blinding flare, Great lighthouse |
-| Wind + Frost + Water | Deep cold | – | ▲ Rune volley | ▲▲ Still hour, Rewind | Bark skin, Life tether, Heart of the forest | ▼ Great lighthouse |
-| Wind + Frost + Nature | – | Frost + Nature | ▲ Rune volley, Parry | ▲▼ Still hour | ▲ Bark skin, Heart of the forest | Great lighthouse |
-| Wind + Lightning + Water | Conductor, Jet stream | – | ▲ Blade dash, Rune volley | ▲ Rewind, Eclipse | Life tether, Heart of the forest | ▲▼ Blinding flare, Great lighthouse |
-| Wind + Lightning + Nature | Jet stream | – | ▲ Blade dash, Rune volley, Parry | ▼ Eclipse | ▲ Heart of the forest | ▲ Blinding flare, Great lighthouse |
-| Wind + Water + Nature | Spring tide, **The Spring Rain** | – | ▲ Rune volley, Parry | ▲▼ Rewind | ▲ Life tether, Heart of the forest | ▼ Great lighthouse |
-| Frost + Lightning + Water | Deep cold, Conductor, **The Polar Storm** | – | Blade dash | ▲▲ Still hour, Rewind, Eclipse | Bark skin, Life tether | ▲▼ Blinding flare |
-| Frost + Lightning + Nature | – | Frost + Nature | Blade dash, Parry | ▲▼ Still hour, Eclipse | ▲ Bark skin | ▲ Blinding flare |
-| Frost + Water + Nature | Deep cold, Spring tide | Frost + Nature | Parry | ▲▲▼ Still hour, Rewind | ▲ Bark skin, Life tether | ▼ |
-| Lightning + Water + Nature | Conductor, Spring tide | – | Blade dash, Parry | ▲▼ Rewind, Eclipse | ▲ Life tether | ▲▼ Blinding flare |
+| Elements | Helps | Costs | Arlo | Sable | Linden | Wick | Mora |
+|---|---|---|---|---|---|---|---|
+| Fire + Stone + Wind | Fanned flames | Stone + Wind | ▲▲▼ Rune volley, Runestorm | Doom mark | ▲▼ Stag spirit, Heart of the forest | ▲ Lantern turret, Clockwork mine, Great lighthouse | ▲ Night procession |
+| Fire + Stone + Frost | Rampart | Fire + Frost | ▲▼ Runestorm | ▲ Still hour, Doom mark | ▲▼ Stag spirit, Bark skin | ▲ Lantern turret, Clockwork mine | ▲▲ Grave whisper, Night procession |
+| Fire + Stone + Lightning | Last spark | Stone + Lightning | ▲▼ Blade dash, Runestorm | Doom mark, Eclipse | ▲▼ Stag spirit | ▲▲ Lantern turret, Blinding flare, Clockwork mine | ▲▼ Night procession |
+| Fire + Stone + Water | **The Forge** | Fire + Water | ▲▼ Runestorm | ▲ Doom mark, Rewind | ▲▼ Stag spirit, Life tether | ▲▼ Lantern turret, Clockwork mine | ▲ Call ancestor, Night procession |
+| Fire + Stone + Nature | Old roots | – | ▲▼ Parry, Runestorm | ▼ Doom mark | ▲▲▼ Stag spirit | ▲ Lantern turret, Clockwork mine | ▲ Bone wall, Night procession |
+| Fire + Wind + Frost | Fanned flames | Fire + Frost | ▲▲ Rune volley, Runestorm | ▲ Still hour, Doom mark | ▼ Bark skin, Heart of the forest | ▲ Lantern turret, Great lighthouse | ▲ Grave whisper, Night procession |
+| Fire + Wind + Lightning | Fanned flames, Jet stream, Last spark, **The Tempest** | – | ▲▲ Blade dash, Rune volley, Runestorm | Doom mark, Eclipse | ▼ Heart of the forest | ▲▲ Lantern turret, Blinding flare, Great lighthouse | ▼ Night procession |
+| Fire + Wind + Water | Fanned flames | Fire + Water | ▲▲ Rune volley, Runestorm | ▲ Doom mark, Rewind | ▼ Life tether, Heart of the forest | ▲▼ Lantern turret, Great lighthouse | Call ancestor, Night procession |
+| Fire + Wind + Nature | Fanned flames | – | ▲▲ Rune volley, Parry, Runestorm | ▼ Doom mark | ▲▼ Heart of the forest | ▲ Lantern turret, Great lighthouse | Bone wall, Night procession |
+| Fire + Frost + Lightning | Last spark | Fire + Frost | ▲ Blade dash, Runestorm | ▲ Still hour, Doom mark, Eclipse | ▼ Bark skin | ▲▲ Lantern turret, Blinding flare | ▲▼ Grave whisper, Night procession |
+| Fire + Frost + Water | Deep cold | Fire + Water, Fire + Frost | ▲ Runestorm | ▲▲ Still hour, Doom mark, Rewind | ▼ Bark skin, Life tether | ▲▼ Lantern turret | ▲ Call ancestor, Grave whisper, Night procession |
+| Fire + Frost + Nature | **The Four Seasons** | Fire + Frost, Frost + Nature | ▲ Parry, Runestorm | ▲▼ Still hour, Doom mark | ▲▼ Bark skin | ▲ Lantern turret | ▲ Bone wall, Grave whisper, Night procession |
+| Fire + Lightning + Water | Conductor, Last spark | Fire + Water | ▲ Blade dash, Runestorm | ▲ Doom mark, Rewind, Eclipse | ▼ Life tether | ▲▲▼ Lantern turret, Blinding flare | ▼ Call ancestor, Night procession |
+| Fire + Lightning + Nature | Last spark | – | ▲ Blade dash, Parry, Runestorm | ▼ Doom mark, Eclipse | ▲▼ | ▲▲ Lantern turret, Blinding flare | ▼ Bone wall, Night procession |
+| Fire + Water + Nature | Spring tide | Fire + Water | ▲ Parry, Runestorm | ▲▼ Doom mark, Rewind | ▲▼ Life tether | ▲▼ Lantern turret | Call ancestor, Bone wall, Night procession |
+| Stone + Wind + Frost | Rampart, **The High Peak** | Stone + Wind | ▲▼ Rune volley | ▲ Still hour | ▲ Stag spirit, Bark skin, Heart of the forest | Clockwork mine, Great lighthouse | ▲▲ Grave whisper |
+| Stone + Wind + Lightning | Jet stream | Stone + Wind, Stone + Lightning | ▲▼ Blade dash, Rune volley | Eclipse | ▲ Stag spirit, Heart of the forest | ▲ Blinding flare, Clockwork mine, Great lighthouse | ▲▼ |
+| Stone + Wind + Water | – | Stone + Wind | ▲▼ Rune volley | ▲ Rewind | ▲ Stag spirit, Life tether, Heart of the forest | ▼ Clockwork mine, Great lighthouse | ▲ Call ancestor |
+| Stone + Wind + Nature | Old roots | Stone + Wind | ▲▼ Rune volley, Parry | ▼ | ▲▲ Stag spirit, Heart of the forest | Clockwork mine, Great lighthouse | ▲ Bone wall |
+| Stone + Frost + Lightning | Rampart | Stone + Lightning | ▼ Blade dash | ▲ Still hour, Eclipse | ▲ Stag spirit, Bark skin | ▲ Blinding flare, Clockwork mine | ▲▲▼ Grave whisper |
+| Stone + Frost + Water | Deep cold, Rampart | – | ▼ | ▲▲ Still hour, Rewind | ▲ Stag spirit, Bark skin, Life tether | ▼ Clockwork mine | ▲▲ Call ancestor, Grave whisper |
+| Stone + Frost + Nature | Old roots, Rampart | Frost + Nature | ▼ Parry | ▲▼ Still hour | ▲▲ Stag spirit, Bark skin | Clockwork mine | ▲▲ Bone wall, Grave whisper |
+| Stone + Lightning + Water | Conductor | Stone + Lightning | ▼ Blade dash | ▲ Rewind, Eclipse | ▲ Stag spirit, Life tether | ▲▼ Blinding flare, Clockwork mine | ▲▼ Call ancestor |
+| Stone + Lightning + Nature | Old roots, **The Standing Stones** | Stone + Lightning | ▼ Blade dash, Parry | ▼ Eclipse | ▲▲ Stag spirit | ▲ Blinding flare, Clockwork mine | ▲▼ Bone wall |
+| Stone + Water + Nature | Old roots, Spring tide | – | ▼ Parry | ▲▼ Rewind | ▲▲ Stag spirit, Life tether | ▼ Clockwork mine | ▲ Call ancestor, Bone wall |
+| Wind + Frost + Lightning | Jet stream | – | ▲ Blade dash, Rune volley | ▲ Still hour, Eclipse | Bark skin, Heart of the forest | ▲ Blinding flare, Great lighthouse | ▲▼ Grave whisper |
+| Wind + Frost + Water | Deep cold | – | ▲ Rune volley | ▲▲ Still hour, Rewind | Bark skin, Life tether, Heart of the forest | ▼ Great lighthouse | ▲ Call ancestor, Grave whisper |
+| Wind + Frost + Nature | – | Frost + Nature | ▲ Rune volley, Parry | ▲▼ Still hour | ▲ Bark skin, Heart of the forest | Great lighthouse | ▲ Bone wall, Grave whisper |
+| Wind + Lightning + Water | Conductor, Jet stream | – | ▲ Blade dash, Rune volley | ▲ Rewind, Eclipse | Life tether, Heart of the forest | ▲▼ Blinding flare, Great lighthouse | ▼ Call ancestor |
+| Wind + Lightning + Nature | Jet stream | – | ▲ Blade dash, Rune volley, Parry | ▼ Eclipse | ▲ Heart of the forest | ▲ Blinding flare, Great lighthouse | ▼ Bone wall |
+| Wind + Water + Nature | Spring tide, **The Spring Rain** | – | ▲ Rune volley, Parry | ▲▼ Rewind | ▲ Life tether, Heart of the forest | ▼ Great lighthouse | Call ancestor, Bone wall |
+| Frost + Lightning + Water | Deep cold, Conductor, **The Polar Storm** | – | Blade dash | ▲▲ Still hour, Rewind, Eclipse | Bark skin, Life tether | ▲▼ Blinding flare | ▲▼ Call ancestor, Grave whisper |
+| Frost + Lightning + Nature | – | Frost + Nature | Blade dash, Parry | ▲▼ Still hour, Eclipse | ▲ Bark skin | ▲ Blinding flare | ▲▼ Bone wall, Grave whisper |
+| Frost + Water + Nature | Deep cold, Spring tide | Frost + Nature | Parry | ▲▲▼ Still hour, Rewind | ▲ Bark skin, Life tether | ▼ | ▲ Call ancestor, Bone wall, Grave whisper |
+| Lightning + Water + Nature | Conductor, Spring tide | – | Blade dash, Parry | ▲▼ Rewind, Eclipse | ▲ Life tether | ▲▼ Blinding flare | ▼ Call ancestor, Bone wall |
 
 No set of three is forbidden. The drawbacks are a clash, a strained element, and the blows two of your elements both fear.
 
@@ -323,7 +333,7 @@ No set of three is forbidden. The drawbacks are a clash, a strained element, and
 
 Three numbers are compared: the share of fights **won**, the **time** a win takes, and the **margin**, which runs from −1 to 1. After a win it is the share of health left, and after a loss the share of health the boss had left, below zero.
 
-The last run played all 140 builds against all six bosses, four times for each of the four players: 13,440 fights, and 3,360 more without a character to compare with.
+The last run played all 175 builds against all six bosses, four times for each of the four players: 16,800 fights, and 3,360 more without a character to compare with.
 
 ### Results
 
@@ -331,36 +341,37 @@ Each cell is the share of fights won, and the time of a win.
 
 | | New | Middling | Quick | Merging | All, won |
 |---|---|---|---|---|---|
-| Arlo | 52%, 103 s | 94%, 68 s | 100%, 47 s | 85%, 90 s | 83% |
-| Sable | 53%, 115 s | 98%, 79 s | 100%, 49 s | 85%, 114 s | 84% |
-| Linden | 50%, 152 s | 98%, 101 s | 99%, 63 s | 87%, 136 s | 83% |
-| Wick | 50%, 117 s | 97%, 74 s | 100%, 46 s | 89%, 92 s | 84% |
-| *Without a character* | 1%, 133 s | 69%, 103 s | 99%, 46 s | 46%, 103 s | 54% |
+| Arlo | 52%, 103 s | 95%, 68 s | 100%, 47 s | 86%, 90 s | 83% |
+| Sable | 55%, 114 s | 99%, 79 s | 100%, 49 s | 86%, 114 s | 85% |
+| Linden | 52%, 151 s | 98%, 101 s | 100%, 64 s | 87%, 136 s | 84% |
+| Wick | 51%, 116 s | 98%, 73 s | 100%, 46 s | 90%, 92 s | 85% |
+| Mora | 47%, 134 s | 100%, 83 s | 100%, 56 s | 91%, 112 s | 85% |
+| *Without a character* | 1%, 141 s | 69%, 103 s | 99%, 45 s | 49%, 103 s | 54% |
 
-The goal was that no character is more than 15% from the average. They are within 0.9% of it. Of the 140 builds the weakest wins 68% of its fights and the strongest 97%, over all four players. None is hopeless and none always wins.
+The goal was that no character is more than 15% from the average. They are within 1.1% of it. Of the 175 builds the weakest wins 69% of its fights and the strongest 98%, over all four players. None is hopeless and none always wins.
 
-| Boss | Arlo | Sable | Linden | Wick |
-|---|---|---|---|---|
-| Stone golem | 71% | 79% | 88% | 69% |
-| Fire dragon | 80% | 81% | 72% | 88% |
-| Frost titan | 89% | 88% | 94% | 89% |
-| Storm roc | 92% | 92% | 88% | 90% |
-| Ancient tree | 88% | 88% | 68% | 90% |
-| Tide kraken | 78% | 78% | 91% | 77% |
+| Boss | Arlo | Sable | Linden | Wick | Mora |
+|---|---|---|---|---|---|
+| Stone golem | 72% | 83% | 89% | 72% | 86% |
+| Fire dragon | 80% | 82% | 73% | 89% | 84% |
+| Frost titan | 89% | 89% | 95% | 90% | 94% |
+| Storm roc | 92% | 92% | 88% | 91% | 85% |
+| Ancient tree | 88% | 88% | 69% | 90% | 77% |
+| Tide kraken | 78% | 77% | 91% | 77% | 81% |
 
 | Element | Won | Time of a win | Health left |
 |---|---|---|---|
-| Nature | 88% | 95 s | 73% |
-| Stone | 86% | 89 s | 65% |
-| Frost | 84% | 92 s | 64% |
-| Fire | 83% | 77 s | 60% |
-| Lightning | 81% | 82 s | 61% |
+| Nature | 89% | 96 s | 73% |
+| Stone | 86% | 90 s | 64% |
+| Frost | 85% | 93 s | 64% |
+| Fire | 84% | 79 s | 60% |
 | Water | 83% | 94 s | 65% |
-| Wind | 80% | 90 s | 61% |
+| Lightning | 82% | 83 s | 61% |
+| Wind | 81% | 91 s | 61% |
 
 What the elements are good for shows in the times. Fire and Lightning builds end fights soonest, with less health left. Nature and Water builds take longest, and Nature builds keep the most.
 
-**What the weapons changed.** Each cell is the share of fights won and the time of a win, before the weapons and with them. Bosses have 30% more health against wizards with a weapon, so these are not simply easier fights.
+**What the weapons changed.** This was measured when the weapons came, before there was Mora. Each cell is the share of fights won and the time of a win, before the weapons and with them. Bosses have 30% more health against wizards with a weapon, so these are not simply easier fights.
 
 | | New | Middling | Quick | Merging | Damage done by the weapon |
 |---|---|---|---|---|---|
@@ -371,44 +382,49 @@ What the elements are good for shows in the times. Fire and Lightning builds end
 
 New players gain most, because they wait longest between casts and now have something to do meanwhile. Middling players win a little more often and 10 to 21 seconds sooner. A wizard who only merges has fewer empty seconds too. For quick players nothing much changes.
 
-**Teams.** All 65 parties of two to four characters, with elements drawn by lot, 12 fights each for new and for middling players. Each cell is the share won, the time of a win and the health left:
+**Teams.** All 120 parties of two to four characters, with elements drawn by lot, 12 fights each for new and for middling players. Each cell is the share won, the time of a win and the health left:
 
 | | New players | Middling players |
 |---|---|---|
-| Two | 88%, 117 s, 38% left | 100%, 75 s, 63% left |
-| *Two without characters* | 15%, 232 s, 45% left | 83%, 120 s, 40% left |
-| Three | 98%, 115 s, 48% left | 100%, 74 s, 72% left |
-| *Three without characters* | 50%, 203 s, 39% left | 90%, 110 s, 45% left |
-| Four | 99%, 111 s, 57% left | 100%, 73 s, 77% left |
-| *Four without characters* | 65%, 192 s, 40% left | 88%, 108 s, 49% left |
-| Teams with Arlo | 96%, 111 s, 48% left | 100%, 72 s, 69% left |
-| Teams with Sable | 98%, 107 s, 52% left | 100%, 71 s, 73% left |
-| Teams with Linden | 99%, 118 s, 62% left | 100%, 76 s, 84% left |
-| Teams with Wick | 97%, 113 s, 50% left | 100%, 72 s, 72% left |
-| Four Lindens | 100%, 153 s, 87% left | 100%, 95 s, 98% left |
+| Two | 89%, 126 s, 39% left | 100%, 77 s, 64% left |
+| *Two without characters* | 23%, 215 s, 38% left | 89%, 112 s, 43% left |
+| Three | 97%, 119 s, 48% left | 100%, 74 s, 71% left |
+| *Three without characters* | 51%, 200 s, 38% left | 93%, 105 s, 47% left |
+| Four | 99%, 113 s, 55% left | 100%, 72 s, 76% left |
+| *Four without characters* | 68%, 198 s, 42% left | 98%, 104 s, 50% left |
+| Teams with Arlo | 97%, 113 s, 46% left | 100%, 71 s, 69% left |
+| Teams with Sable | 98%, 109 s, 51% left | 100%, 70 s, 73% left |
+| Teams with Linden | 99%, 121 s, 63% left | 100%, 76 s, 86% left |
+| Teams with Wick | 98%, 113 s, 49% left | 100%, 71 s, 72% left |
+| Teams with Mora | 98%, 120 s, 50% left | 100%, 74 s, 73% left |
+| Four Lindens | 100%, 146 s, 81% left | 100%, 89 s, 94% left |
 
 **Single spells.** The same fights with one spell cast whenever it is ready, against never. If repeating one spell were the best thing to do, it would stand out here. A spell's margin is what it gains or loses against the other things the wizard could have cast.
 
 | Character’s spell | Margin | Won: never cast → always cast |
 |---|---|---|
+| Call ancestor | +0.31 | 95% → 100% |
 | Blade dash | +0.16 | 94% → 98% |
 | Life tether | +0.14 | 97% → 98% |
-| Heart of the forest | +0.13 | 96% → 97% |
-| Clockwork mine | +0.12 | 99% → 99% |
-| Lantern turret | +0.11 | 99% → 99% |
-| Still hour | +0.11 | 99% → 100% |
-| Parry | +0.10 | 95% → 94% |
-| Bark skin | +0.06 | 96% → 98% |
+| Heart of the forest | +0.14 | 95% → 97% |
+| Clockwork mine | +0.12 | 99% → 100% |
+| Bone wall | +0.12 | 100% → 100% |
+| Lantern turret | +0.12 | 99% → 100% |
+| Still hour | +0.12 | 99% → 100% |
+| Parry | +0.10 | 96% → 93% |
+| Bark skin | +0.07 | 96% → 98% |
 | Eclipse | +0.06 | 100% → 98% |
-| Rewind | +0.04 | 97% → 97% |
-| Blinding flare | +0.03 | 98% → 97% |
-| Great lighthouse | +0.02 | 98% → 99% |
-| Runestorm | +0.02 | 91% → 94% |
-| Stag spirit | −0.01 | 97% → 98% |
-| Doom mark | −0.07 | 100% → 99% |
-| Rune volley | −0.07 | 97% → 94% |
+| Runestorm | +0.05 | 91% → 95% |
+| Blinding flare | +0.04 | 97% → 98% |
+| Rewind | +0.04 | 98% → 97% |
+| Night procession | +0.04 | 100% → 100% |
+| Grave whisper | +0.03 | 100% → 100% |
+| Great lighthouse | 0.00 | 100% → 99% |
+| Stag spirit | 0.00 | 97% → 98% |
+| Doom mark | −0.06 | 100% → 99% |
+| Rune volley | −0.09 | 98% → 95% |
 
-Of the 21 spells of the elements, 17 lose from this, down to −0.61 for Ice lance. Only Bubble (+0.26), Healing bloom (+0.11) and Shield (+0.10) gain, and Snowman (+0.01) makes no difference. They all protect or heal, and since the weapon goes on doing damage, a wizard who mostly protects can still win, 16 to 36 seconds later. Most of the characters’ own spells gain, which is what makes the characters different, but on their cooldowns they can’t be repeated for long.
+Of the 21 spells of the elements, 17 lose from this, down to −0.69 for Ice lance. Only Bubble (+0.16), Healing bloom (+0.08) and Shield (+0.07) gain, and Snowman (+0.02) makes hardly any difference. They all protect or heal, and since the weapon goes on doing damage, a wizard who mostly protects can still win, 18 to 36 seconds later. Call ancestor gains most of all: Mora is meant to have someone beside her nearly all the time, and is weak without. Most of the characters’ own spells gain, which is what makes the characters different, but on their cooldowns they can’t be repeated for long.
 
 ### What was changed
 
@@ -424,10 +440,11 @@ Of the 21 spells of the elements, 17 lose from this, down to −0.61 for Ice lan
 | Sable won 21% of a new player's fights. A Doom mark was worth less than a Fireball unless a whole team hit the boss. | Health 85 → 95, strength 105% → 110%. Doom mark gives back 40%, not a third, and at least 10. Rewind heals 25 → 30. Eclipse 35 → 40 damage. Stone, not Lightning, is suggested as their third element. |
 | Arlo's Blade dash was seldom worth a cast, and Runestorm did a third of all their damage. | Blade dash 13 → 15 damage, Rune volley 18 → 20, Runestorm 48 → 40. |
 | Nature was the best element and Wind and Water the worst. | Nature: healing 0.35 → 0.2 a second, spells 3% weaker, and heals 3, not 4, on a helping spell. Wind: speed 8% → 10%, cooldowns 10% shorter, spells 3% weaker, not 5%. Water: 6 more health, spells 4% weaker, not 6%. Spring tide's healing 30% → 20%. |
+| Mora, who came later, had to fit in beside the other four. | An ancestor strikes for 2.9, not 2.7. A blow of less than 4 no longer sends one to rest, which was a poor trade that the player had no say in. |
 
 ### Limits and exploits
 
-`tests/build-chaos.test.ts` puts all 140 builds in teams of four and lets them cast at random, without recharge or cooldowns, about 27,600 times. No number leaves its limits, effects never pile up, and all of them end. The hardest single blow was 126, a great, merged spell with every bonus on a weak boss. That is less than half of the weakest boss’s 260 health, or 338 against a wizard with a weapon.
+`tests/build-chaos.test.ts` puts all 175 builds in teams of four and lets them cast at random, without recharge or cooldowns, about 27,600 times. No number leaves its limits, effects never pile up, and all of them end. The hardest single blow was 126, a great, merged spell with every bonus on a weak boss. That is less than half of the weakest boss’s 260 health, or 338 against a wizard with a weapon.
 
 Tests also hold these down: bonuses stop at 50%; the same effect twice counts once; a Doom mark never feeds itself; a refused, fizzled or misfired cast costs no mana and no cooldown, and uses up no bonus; the server refuses spells from outside a build, early casts and casts without mana, whatever the browser says.
 
@@ -537,19 +554,19 @@ The rune and the list of spells were found by measuring the real game. They brou
 
 | What | How | Result |
 |---|---|---|
-| Rules, builds, stacking, limits, edge cases | `npm test` | 681 passed |
+| Rules, builds, stacking, limits, edge cases | `npm test` | 1057 passed, 1 skipped |
 | The game in a browser: choosing, casting by voice and rune, all bosses, teams of up to four | `npm run e2e -- --workers=2` | All 106 pass. In the last full run, three at a time, 104 did. The other two tests depended on how fast the computer was; they were corrected and then passed eight times in a row. |
-| All 140 builds casting at random, about 27,600 casts | `tests/build-chaos.test.ts` | No limit broken, nothing endless |
+| All 175 builds casting at random, about 27,600 casts | `tests/build-chaos.test.ts` | No limit broken, nothing endless |
 | Every character chant, spoken by two voices at three levels of noise | `tests/e2e/voice-characters.spec.ts` | All passed, one of them on a second run (18 ms over the one second allowed) |
-| 16,800 solo fights, 65 kinds of team, each of the 37 spells | `npm run balance` | See Balance |
+| 16,800 solo fights, 120 kinds of team, each of the 41 spells | `npm run balance` | See Balance |
 | Speed | `npm run bench` and the Chrome test above | See Speed |
 
 ## Known limits
 
 - **Simulated players aren't people.** They choose by simple rules, never learn a boss and don't plan combinations. The numbers show large differences between builds well, and small ones badly. Real fights should decide further changes.
 - **Characters make fights easier** than the wizard without one, most of all for new players: about half of their fights won instead of 1 of 100. With a weapon that is because there is something to do between casts. A quick player's fastest builds win in about 31 seconds.
-- **Linden is the slowest**, and finds the Ancient tree hardest (68% of fights won, and 22% as a new player), since it goes on healing. Several Lindens together are the safest team.
-- **Wind and Lightning builds win a little less** (80% and 81%) than Nature and Stone builds (88% and 86%).
+- **Linden is the slowest**, and finds the Ancient tree hardest (69% of fights won, and 22% as a new player), since it goes on healing. Several Lindens together are the safest team.
+- **Wind and Lightning builds win a little less** (81% and 82%) than Nature and Stone builds (89% and 86%).
 - **The first frame of a released spell draws more**, because its shapes are made then, so a slow computer can miss a frame there.
 - **Speed was measured on one computer**, with the slower one imitated by Chrome. No phone was measured.
 - **The spoken chants were tested with computer voices**, not with people.

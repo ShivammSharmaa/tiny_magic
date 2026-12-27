@@ -1,20 +1,23 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { CharacterId } from '../spells';
 import { LOWER, part, UPPER, type Cloth, type Outfits, type Skirt } from './figure';
 import { mesh } from './models';
 import { drape, reach, type Point } from './motion';
 import { arlo } from './outfits/arlo';
 import { linden } from './outfits/linden';
+import { PETAL, mora } from './outfits/mora';
 import { sable } from './outfits/sable';
 import { wick } from './outfits/wick';
+import { Bell } from './weapons/bell';
 import { Elderbough } from './weapons/elderbough';
 import { Grimoire } from './weapons/grimoire';
 import type { HeldWeapon } from './weapons/held';
 import { Lanterns } from './weapons/lanterns';
 import { Moons } from './weapons/moons';
 
-const OUTFITS: Outfits = { arlo, sable, linden, wick };
-const HELD: Record<CharacterId, new (band: number) => HeldWeapon> = { arlo: Grimoire, sable: Moons, linden: Elderbough, wick: Lanterns };
+const OUTFITS: Outfits = { arlo, sable, linden, wick, mora };
+const HELD: Record<CharacterId, new (band: number) => HeldWeapon> = { arlo: Grimoire, sable: Moons, linden: Elderbough, wick: Lanterns, mora: Bell };
 const HIP = 0.62, KNEE = 0.3, SHOULDER: Point = { x: 0.2, y: 0.42, z: 0 };
 /** How finely a cape and a skirt are divided. */
 const ROWS = 10, COLUMNS = 4, ROUND = 20;
@@ -101,12 +104,13 @@ export class Wizard {
     this.torso.add(mesh(o.torso(accent), paint));
     this.head.position.set(0, 0.76, -0.01);
     this.head.add(mesh(o.head(accent), paint));
-    this.braids = o.braids.map(({ at, beads, size, color, tip }) => {
+    this.braids = o.braids.map(({ at, beads, size, color, tip, petals }) => {
       const string: THREE.Group[] = [];
       let from: THREE.Object3D = this.head;
       for (let i = 0; i < beads; i++) {
-        const k = 1 - (i / beads) * 0.48, shape = part(new THREE.OctahedronGeometry(size * k), i === beads - 1 ? tip(accent) : color, [0, size * -0.7, 0], [0, 0, 0], [0.9, 1.1, 0.9]);
-        string.push(from = joint(from, shape, i ? 0 : at[0], i ? size * -1.48 : at[1], i ? 0 : at[2]));
+        const k = 1 - (i / beads) * 0.48, bead = part(new THREE.OctahedronGeometry(size * k), i === beads - 1 ? tip(accent) : color, [0, size * -0.7, 0], [0, 0, 0], [0.9, 1.1, 0.9]);
+        const shape = petals ? mergeGeometries([bead, part(new THREE.OctahedronGeometry(size * k * 0.93), i === beads - 1 ? tip(accent) : color, [0, size * -2.12, 0], [0, 0, 0], [0.9, 1.1, 0.9]), ...[-1, 0, 1].map(s => part(new THREE.OctahedronGeometry(size * 0.55), PETAL, [s * size * 0.7, size * -2 + Math.abs(s) * size * 0.3, size * (0.85 - Math.abs(s) * 0.35)], [0, 0, s * 0.8], [0.7, 0.9, 0.5]))]) : bead;
+        string.push(from = joint(from, shape, i ? 0 : at[0], i ? size * (petals ? -2.96 : -1.48) : at[1], i ? 0 : at[2]));
       }
       return string;
     });

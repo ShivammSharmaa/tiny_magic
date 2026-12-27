@@ -67,7 +67,7 @@ test('a player makes an account, and their progress is there on a second device 
   await inside(page, name).click();
   await dialog(page, name).getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(title(page).getByRole('button', { name: 'Sign in' })).toBeVisible();
-  await expect(page.getByTestId('playing')).toContainText('Four wizards to choose from');
+  await expect(page.getByTestId('playing')).toContainText('Five wizards to choose from');
   await page.reload();
   await expect(title(page).getByRole('button', { name: 'Sign in' })).toBeVisible();
   expect(problems).toEqual([]);
@@ -220,7 +220,7 @@ test('the super admin appoints an admin, who runs the game without seeing that r
   await expect(victim.page.getByTestId('notice')).toHaveText('A new <b>boss</b> arrives soon.');
   await expect(title(victim.page).getByRole('button', { name: 'Sign in again' })).toBeVisible();
   await victim.page.getByRole('button', { name: 'Choose your wizard' }).click();
-  await expect(dialog(victim.page, 'Choose your wizard').getByRole('group', { name: 'Wizards' }).getByRole('button')).toHaveCount(3);
+  await expect(dialog(victim.page, 'Choose your wizard').getByRole('group', { name: 'Wizards' }).getByRole('button')).toHaveCount(4); // all but Wick
   await helper.page.evaluate(() => fetch('/api/admin/notice', { method: 'PUT', body: '{"text":""}' })); // so that the other tests don't see it
   for (const { page } of [boss, helper, victim]) await page.context().close();
 });

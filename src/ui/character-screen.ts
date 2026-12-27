@@ -34,7 +34,7 @@ export interface Choosing {
   back(): void;
 }
 
-/** Chooses one of four characters and exactly three elements. The 3D figure stands in the gap in the middle. */
+/** Chooses one of the characters and exactly three elements. The 3D figure stands in the gap in the middle. */
 export class CharacterScreen {
   readonly root: HTMLElement;
   character: CharacterId;

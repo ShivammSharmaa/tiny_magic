@@ -91,8 +91,13 @@ export const RUNE_SHAPES: Record<RuneId, Point[]> = {
   down: [[0.5, 0], [0.5, 1.4], [0, 0.9], [0.5, 1.4], [1, 0.9]],
   maze: [[0.1, 1], [1, 1], [1, 0], [0, 0], [0, 0.68], [0.68, 0.68], [0.68, 0.34], [0.34, 0.34]],
   corner: [[0, 0], [0, 1], [0.8, 1]],
+  // Mora: a ghost with a wavy hem, a bone, an ear that listens, and the road the family walks.
+  ghost: [[-0.5, 0.9], [-0.5, 0], ...curve(24, t => [-0.5 * Math.cos(Math.PI * t), -0.5 * Math.sin(Math.PI * t)]), [0.5, 0.9], [0.25, 0.6], [0, 0.9], [-0.25, 0.6], [-0.5, 0.9]],
+  bone: [[0, 0], [0.3, 0.3], [0, 0.6], [0.3, 0.3], [1.5, 0.3], [1.8, 0], [1.5, 0.3], [1.8, 0.6]],
+  ear: [...curve(40, t => [0.5 * Math.cos(Math.PI + t * 1.5 * Math.PI), 0.5 * Math.sin(Math.PI + t * 1.5 * Math.PI)]), [0, 1.1]],
+  road: [[0, 1], [0.5, 1], [0.5, 0.5], [1, 0.5], [1, 0], [0.5, 0]],
 };
-const CLOSED: ReadonlySet<RuneId> = new Set(['triangle', 'circle', 'star', 'eight', 'heart', 'infinity', 'crescent']);
+const CLOSED: ReadonlySet<RuneId> = new Set(['triangle', 'circle', 'star', 'eight', 'heart', 'infinity', 'crescent', 'ghost']);
 
 /** Points spread evenly along a line. */
 function resample(p: Point[], count = COUNT): Point[] {

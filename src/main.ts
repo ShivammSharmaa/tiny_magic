@@ -385,7 +385,7 @@ const SOUND_OF: Record<string, SoundName> = {
   interrupted: 'thud', explode: 'explode', breath: 'breath', enrage: 'roar', bolt: 'storm', cracked: 'thud', marked: 'warn', frozen: 'frost', expired: 'fizzle', won: 'win', lost: 'lose', down: 'lose', revived: 'work', popped: 'bubble', reborn: 'phoenix', shattered: 'frost', grown: 'nature',
   roots: 'roots', breach: 'breach', planted: 'planted', trampled: 'trampled', tide: 'tide', tidefrozen: 'glacier',
   toppled: 'slam', chipped: 'thud', boiled: 'steam', doused: 'fizzle', grounded: 'zap', drank: 'bubble', woken: 'lantern', filled: 'bubble', drill: 'tap', closing: 'firewhirl', jolted: 'thud',
-  zap: 'zap', attuned: 'attuned', aligned: 'aligned', parried: 'blocked', warded: 'blocked',
+  zap: 'zap', attuned: 'attuned', aligned: 'aligned', parried: 'blocked', warded: 'blocked', kinship: 'ancestor', bone: 'wood', hushed: 'whisper',
 };
 /** Things that friends hear too. The rest is only for the wizard it happens to. */
 const SHARED = new Set(['release', 'down', 'revived', 'deflected']);

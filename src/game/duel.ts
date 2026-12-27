@@ -1,6 +1,6 @@
 import { elementsOf, type CharacterId, type SpellKind } from '../spells';
 import { grant } from './boons';
-import { angleTo, blocked, distance, evading, hurtPlayer, spared, standing, turnBetween } from './combat';
+import { angleTo, blocked, distance, eased, evading, hurtPlayer, spared, standing, turnBetween } from './combat';
 import { STEAM_RADIUS, settleGolem } from './effects';
 import { createGolem, type Golem } from './golem';
 import { loadout } from './loadout';
@@ -23,9 +23,9 @@ export const FORMATS = 4;
 /** How much of a spell's strength against a boss reaches a wizard. */
 export const DUEL_POWER = 0.72;
 /** How much of a weapon's hit counts, by character. The ones that find a rival by themselves count for less. */
-const DUEL_WEAPON: Record<CharacterId, number> = { arlo: 0.7, sable: 0.36, linden: 0.42, wick: 0.28 };
+const DUEL_WEAPON: Record<CharacterId, number> = { arlo: 0.7, sable: 0.36, linden: 0.42, wick: 0.28, mora: 0.8 };
 /** Spells that need no aim, or that go on hurting, are worth more against someone who runs than against a boss, so they hit softer here. */
-const SOFTER: Partial<Record<SpellKind | 'rock', number>> = { lantern: 0.65, lighthouse: 0.75, mine: 0.85, orb: 0.8, wisps: 0.85, fire: 0.9 };
+const SOFTER: Partial<Record<SpellKind | 'rock', number>> = { lantern: 0.65, lighthouse: 0.75, mine: 0.85, orb: 0.8, wisps: 0.85, fire: 0.9, ancestor: 0.72, procession: 0.85 };
 /** What stands between a wizard and a hit: a rebound from their Shield, or half of it inside their own steam. */
 const REBOUND = 5, HIDDEN = 0.5;
 export const SLOWED = 0.65;
@@ -81,7 +81,7 @@ export function aimedAt(w: Pick<World, 'players'>, p: Player, aim = p.aim): Play
 }
 
 /** What keeps to the rival it was sent at. Everything else goes for whoever is nearest to it. */
-const KEEPS: ReadonlySet<string> = new Set(['wisps', 'stormbees', 'doom', 'sprout', 'beam', 'sweep', 'moon', 'flame', 'spirit']);
+const KEEPS: ReadonlySet<string> = new Set(['wisps', 'stormbees', 'doom', 'sprout', 'beam', 'sweep', 'moon', 'flame', 'spirit', 'ring', 'toll', 'whisper']);
 interface Sent { kind: string; by: number; on?: number; x: number; z: number; angle: number }
 export function goesFor(w: Pick<World, 'players'>, s: Sent): Player | null {
   const p = find(w, s.by);
@@ -153,7 +153,7 @@ export function hurtRival(w: World, g: Golem, amount: number, kind: SpellKind | 
   if (steady) return ache(w, p, amount, from);
   if (from) w.events.push({ type: 'struck', who: from.id, on: p.id, amount, kind, scale: scale * feels, ...(weapon && { weapon }) });
   if (w.online) w.blows.push({ who: p.id, amount, x: from?.x ?? p.x, z: from?.z ?? p.z, wait: GRACE, by });
-  else if (!saved(w, p, from)) hurtPlayer(w, amount, p, false, undefined, from?.body ?? null);
+  else if (!saved(w, p, from)) hurtPlayer(w, amount, p, false, undefined, from?.body ?? null, eased(w, p, amount));
 }
 
 /** Harm over time, taken a bite at a time so that it doesn't jolt them in every frame. */

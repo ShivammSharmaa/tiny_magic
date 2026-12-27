@@ -8,13 +8,14 @@ export type MixId =
   | 'blizzard' | 'hail' | 'sandstorm' | 'rocks' | 'tornado'
   | 'geyser' | 'glacier' | 'mudpit' | 'waterspout' | 'thunderstorm'
   | 'wildfire' | 'thornwall' | 'petalstorm' | 'winterrose' | 'stormbees' | 'raingarden';
-export type CharacterId = 'arlo' | 'sable' | 'linden' | 'wick';
+export type CharacterId = 'arlo' | 'sable' | 'linden' | 'wick' | 'mora';
 /** Spells that belong to one character, whatever their elements. */
 export type SignatureId =
   | 'dash' | 'volley' | 'parry' | 'runestorm'
   | 'stillness' | 'doom' | 'rewind' | 'eclipse'
   | 'stag' | 'barkskin' | 'tether' | 'heartwood'
-  | 'lantern' | 'flare' | 'mine' | 'lighthouse';
+  | 'lantern' | 'flare' | 'mine' | 'lighthouse'
+  | 'ancestor' | 'bonewall' | 'whisper' | 'procession';
 /** Anything with a chant and a rune of its own. */
 export type CastId = SpellId | SignatureId;
 export type SpellKind = CastId | MixId;
@@ -23,7 +24,8 @@ export type RuneId =
   | 'loops' | 'wings' | 'roll' | 'battlement' | 'arrow' | 'boomerang' | 'spear' | 'eight'
   | 'six' | 'up' | 'cup' | 'hook' | 'heart' | 'seedling'
   | 'slash' | 'blades' | 'loop' | 'infinity' | 'sigma' | 'eye' | 'back' | 'crescent'
-  | 'antlers' | 'stairs' | 'gate' | 'pine' | 'lamp' | 'down' | 'maze' | 'corner';
+  | 'antlers' | 'stairs' | 'gate' | 'pine' | 'lamp' | 'down' | 'maze' | 'corner'
+  | 'ghost' | 'bone' | 'ear' | 'road';
 
 export interface Castable { id: CastId; name: string; chant: string[]; rune: RuneId }
 export interface Spell extends Castable { id: SpellId; element: ElementId }
@@ -67,8 +69,8 @@ export const SPELLS: Spell[] = [
 ];
 export const SPELL_IDS = SPELLS.map(s => s.id);
 
-/** Special characters, which `SPECIAL` in game/specials.ts names too, come after the ones for everyone. */
-export const CHARACTER_IDS: CharacterId[] = ['arlo', 'sable', 'linden', 'wick'];
+/** The order is part of each build's number, so a new character goes at the end. Special characters, which `SPECIAL` in game/specials.ts names too, come after the ones for everyone. */
+export const CHARACTER_IDS: CharacterId[] = ['arlo', 'sable', 'linden', 'wick', 'mora'];
 const signature = (id: SignatureId, character: CharacterId, name: string, chant: string, rune: RuneId): Signature => ({ id, character, name, chant: chant.split(' '), rune });
 /** Four for each character, the last being the ultimate. */
 export const SIGNATURES: Signature[] = [
@@ -88,6 +90,10 @@ export const SIGNATURES: Signature[] = [
   signature('flare', 'wick', 'Blinding flare', 'snap sudden candle and blind', 'down'),
   signature('mine', 'wick', 'Clockwork mine', 'hide copper engine and explode', 'maze'),
   signature('lighthouse', 'wick', 'Great lighthouse', 'shine tallest beacon and reveal', 'corner'),
+  signature('ancestor', 'mora', 'Call ancestor', 'invite patient grandmother and follow', 'ghost'),
+  signature('bonewall', 'mora', 'Bone wall', 'stack hollow bones and shelter', 'bone'),
+  signature('whisper', 'mora', 'Grave whisper', 'hush buried voices and listen', 'ear'),
+  signature('procession', 'mora', 'Night procession', 'guide midnight family and sing', 'road'),
 ];
 const BY_ID = new Map<string, Spell>(SPELLS.map(s => [s.id, s]));
 const SIGNATURE_BY_ID = new Map<string, Signature>(SIGNATURES.map(s => [s.id, s]));

@@ -1,4 +1,4 @@
-import { distance, evading, hurtPlayer, spared, standing } from './combat';
+import { distance, eased, evading, hurtPlayer, spared, standing } from './combat';
 import type { SpellKind } from '../spells';
 import { BOSSES } from './bosses';
 import { WIELDS } from './elements';
@@ -105,7 +105,7 @@ function marks(w: World, g: Golem, dt: number): void {
     if (m.t > 0 || m.struck) continue;
     m.struck = true;
     w.events.push({ type: 'bolt', x: m.x, z: m.z });
-    for (const p of w.players) if (standing(p) && !evading(w, p) && distance(p, m) <= MARK_RADIUS && !grounded(w, p) && !spared(w, p)) hurtPlayer(w, MARK_DAMAGE, p, false, WIELDS[g.boss].breath);
+    for (const p of w.players) if (standing(p) && !evading(w, p) && distance(p, m) <= MARK_RADIUS && !grounded(w, p) && !spared(w, p)) hurtPlayer(w, MARK_DAMAGE, p, false, WIELDS[g.boss].breath, undefined, eased(w, p, MARK_DAMAGE));
   }
   g.marks = g.marks.filter(m => m.t > -MARK_AFTER);
 }

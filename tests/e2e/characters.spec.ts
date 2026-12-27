@@ -24,13 +24,13 @@ test('nobody starts without choosing a character, and the choice is remembered',
     for (const text of [c.title, c.role, c.story, c.style, ...c.strengths, ...c.weaknesses, c.passive.text, ...signaturesOf(id).map(s => s.name)]) await expect(dialog).toContainText(text);
     for (const e of c.start) await expect(element(page, e)).toHaveAttribute('aria-pressed', 'true');
   }
-  await dialog.getByRole('button', { name: 'Practise as Wick' }).click();
+  await dialog.getByRole('button', { name: 'Practise as Mora' }).click(); // the last one that was looked at
   await expect.poll(() => playing(page)).toBe('practice');
-  const kit = kitOf({ character: 'wick', elements: CHARACTERS.wick.start });
+  const kit = kitOf({ character: 'mora', elements: CHARACTERS.mora.start });
   expect(await kitOfPlayer(page)).toBe(kit);
   await page.reload();
   await page.waitForFunction(() => (window as W).__tiny);
-  await expect(page.getByTestId('playing')).toContainText('Playing as Wick the Lamplighter, with Lightning, Fire and Stone.');
+  await expect(page.getByTestId('playing')).toContainText('Playing as Mora the Bone Listener, with Frost, Stone and Water.');
   await page.getByRole('button', { name: 'Start practice' }).click();
   await expect.poll(() => playing(page)).toBe('practice');
   expect(await kitOfPlayer(page)).toBe(kit);

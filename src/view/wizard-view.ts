@@ -20,7 +20,7 @@ export function lookOf(p: Pick<Player, 'kit' | 'slot'>, players: Pick<Player, 'k
 }
 
 /** Seconds that each attack moves the body for. */
-const MOVES: Record<StrikeKind, number> = { bolt: 0.36, beam: 0.55, echo: 0.3, moon: 0.36, sweep: 0.44, pound: 0.72, flame: 0.42, spirit: 0.6 };
+const MOVES: Record<StrikeKind, number> = { bolt: 0.36, beam: 0.55, echo: 0.3, moon: 0.36, sweep: 0.44, pound: 0.72, flame: 0.42, spirit: 0.6, ring: 0.42, toll: 0.72 };
 /** What is known about a wizard besides their own state. */
 export interface Around {
   /** Shows the colour of the seat on the ground. */

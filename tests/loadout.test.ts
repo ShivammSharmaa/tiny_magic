@@ -10,11 +10,17 @@ const ids = ELEMENTS.map(e => e.id);
 const of = (character: CharacterId, ...elements: ElementId[]) => loadout(kitOf({ character, elements: elements as [ElementId, ElementId, ElementId] })!)!;
 const all = Array.from({ length: KITS }, (_, i) => loadout(i)!);
 
-test('there are 140 builds, and each number leads to its own build and back', () => {
-  expect(KITS).toBe(140);
+test('there are 175 builds, and each number leads to its own build and back', () => {
+  expect(KITS).toBe(175);
   const seen = new Set(all.map(l => `${l.build.character} ${l.build.elements.join()}`));
-  expect(seen.size).toBe(140);
+  expect(seen.size).toBe(175);
   for (let i = 0; i < KITS; i++) expect(kitOf(buildOf(i))).toBe(i);
+});
+
+test('the builds people have saved keep their numbers', () => {
+  expect(kitOf({ character: 'arlo', elements: ['fire', 'stone', 'wind'] })).toBe(0);
+  expect(buildOf(139)?.character).toBe('wick');
+  expect(buildOf(140)?.character).toBe('mora');
 });
 
 test('the order elements are picked in makes no difference', () => {
@@ -29,7 +35,7 @@ test('a build is exactly one character and three different elements, or it is re
 });
 
 test('the neutral wizard and nonsense numbers have no loadout', () => {
-  for (const kit of [-1, 140, 1.5, NaN, undefined as unknown as number]) expect(loadout(kit)).toBeNull();
+  for (const kit of [-1, 175, 1.5, NaN, undefined as unknown as number]) expect(loadout(kit)).toBeNull();
 });
 
 test('a loadout is worked out once', () => { expect(loadout(5)).toBe(loadout(5)); });

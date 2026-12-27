@@ -102,6 +102,22 @@ export const SPECS: Record<CastId, Spec> = {
     kind: 'ultimate', cost: 60, cooldown: 48, range: '12 steps from it', damage: 32, status: 'Lit: spells 10% stronger, faster recharge', text: 'A lighthouse stands for 10 seconds. Its beam sweeps across the boss, and wizards close to it cast harder and recharge faster.',
     twist: { element: 'wind', text: 'The beam turns half as fast again.' },
   },
+  ancestor: {
+    kind: 'attack', cost: 24, cooldown: 8, range: 'Finds the boss', damage: 23, text: 'An ancestor walks up to the boss and strikes it for 14 seconds. You can have two at once.',
+    twist: { element: 'water', text: 'They stay for 20 seconds.' },
+  },
+  bonewall: {
+    kind: 'defence', cost: 20, cooldown: 12, range: '3 steps ahead, 6 wide', status: 'Stops rocks and breath', text: 'A wall of bones for 6 seconds. It shelters everyone behind it from rocks and breath, and throws a bone back for each, up to three.',
+    twist: { element: 'nature', text: 'Wizards behind it heal 2 a second.' },
+  },
+  whisper: {
+    kind: 'control', cost: 20, cooldown: 14, range: '14 steps', damage: 10, status: 'Next attack broken off', text: 'A voice from long ago calls the boss’s name. Its next attack within 8 seconds breaks off by itself.',
+    twist: { element: 'frost', text: 'The boss also stands frozen for a second as it breaks off.' },
+  },
+  procession: {
+    kind: 'ultimate', cost: 60, cooldown: 48, range: '16 steps', damage: 38, status: 'Halves three blows on the team', text: 'Seven ancestors with lanterns walk through the boss, one after another. For 8 seconds they also take half of the next three blows on anyone in your team.',
+    twist: { element: 'fire', text: 'Their lanterns set the boss alight.' },
+  },
 };
 /** Fights begin with the ultimate this many seconds away, so it can't open one. */
 export const ULTIMATE_WAIT = 15;

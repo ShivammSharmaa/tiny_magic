@@ -7,7 +7,7 @@ import { STAR_REACH, covered, solidsOf } from './places';
 import { ECLIPSE_RADIUS, FOREST_RADIUS, MINE_RADIUS, RUNESTORM_RADIUS, STILL_RADIUS } from './signatures';
 import { SPECS } from './spellbook';
 import { SPELLS } from '../spells';
-import { SWEEP_REACH } from './weapons';
+import { RING_REACH, SWEEP_REACH } from './weapons';
 import { cast, refusal, type Input, type Player, type World } from './world';
 
 export type ShadowSkill = 'gentle' | 'fair' | 'fierce';
@@ -29,9 +29,9 @@ export const SHADOW_SKILLS: readonly Level[] = [
 /** How near to be for a spell that doesn't reach far. The rest are cast from about eight steps away. */
 const CLOSE: Partial<Record<SpellKind, number>> = { quake: 6, runestorm: 5.5, dash: 6, volley: 5, wind: 7, frost: 8, tether: 8, jet: 8, heartwood: 5, mine: 7, sandstorm: 6, petalstorm: 3.5 };
 /** What is best let go only when something is about to hit. */
-const SAVED: ReadonlySet<SpellKind> = new Set(['parry', 'stone', 'bubble']);
+const SAVED: ReadonlySet<SpellKind> = new Set(['parry', 'stone', 'bubble', 'bonewall']);
 /** What doesn't have to be aimed. */
-const UNAIMED: ReadonlySet<SpellKind> = new Set(['phoenix', 'tailwind', 'snowman', 'overcharge', 'bubble', 'bloom', 'sprout', 'wisps', 'barkskin', 'rewind', 'lantern', 'lighthouse', 'petalstorm', 'raingarden', 'steam', 'heartwood', 'quake', 'runestorm']);
+const UNAIMED: ReadonlySet<SpellKind> = new Set(['phoenix', 'tailwind', 'snowman', 'overcharge', 'bubble', 'bloom', 'sprout', 'wisps', 'barkskin', 'rewind', 'lantern', 'lighthouse', 'ancestor', 'procession', 'petalstorm', 'raingarden', 'steam', 'heartwood', 'quake', 'runestorm']);
 /** What to walk out of, and how wide it is. */
 const ZONES: Partial<Record<SpellKind, number>> = {
   blizzard: BLIZZARD_RADIUS, hail: HAIL_RADIUS, rocks: ROCKS_RADIUS, geyser: GEYSER_RADIUS, glacier: GLACIER_RADIUS, mudpit: MUD_RADIUS, thunderstorm: STORM_RADIUS, nature: VINE_RADIUS,
@@ -129,9 +129,9 @@ export class Shadow {
       const turn = distance(p, stone) < stone.r + 1.2 ? 1.6 : 0.9;
       return this.inside(w, p, { x: Math.sin(a + side * turn), z: -Math.cos(a + side * turn) });
     }
-    const held = p.staff[0]?.kind, closeUp = now.striking && loadout(p.kit)?.character.id === 'linden';
+    const held = p.staff[0]?.kind, who = loadout(p.kit)?.character.id, closeUp = now.striking && who === 'linden', keeps = now.striking && who === 'mora' ? RING_REACH - 0.5 : KEEPS_AWAY;
     if (this.level.id === 'fierce' && !closeUp && !(held && CLOSE[held]) && now.far < 10 && centre > STAR_REACH * 0.7 && centre < 7 && Math.hypot(foe.x, foe.z) > STAR_REACH && !now.hurt) return to({ x: 0, z: 0 });
-    const want = held && CLOSE[held] ? CLOSE[held]! - 0.8 : closeUp ? SWEEP_REACH - 0.6 : KEEPS_AWAY, ahead1 = to(foe), forward = now.far > want ? 1 : now.far < want - 2 ? -0.8 : 0;
+    const want = held && CLOSE[held] ? CLOSE[held]! - 0.8 : closeUp ? SWEEP_REACH - 0.6 : keeps, ahead1 = to(foe), forward = now.far > want ? 1 : now.far < want - 2 ? -0.8 : 0;
     const round = 0.55 * this.circles;
     return this.inside(w, p, { x: ahead1.x * forward - ahead1.z * round, z: ahead1.z * forward + ahead1.x * round });
   }
@@ -170,7 +170,7 @@ export class Shadow {
     const made = elementsOf(id), theirs = loadout(foe.kit), taken = theirs && made.length ? made.reduce((s, e) => s + theirs.taken[e], 0) / made.length : 1;
     const hurts = (SPECS[id].damage ?? 0) * (l?.power[id] ?? 1) * taken, chase = CLOSE[id] ? Math.max(0, distance(p, foe) - CLOSE[id]) * 1.5 : 0; // someone who runs is hard to get close to
     const value = hurts - (l?.cost[id] ?? 0) * 0.12 - chase;
-    if (on(id) && (id === 'lantern' || id === 'mine' ? on(id) > 1 : WORN.has(id) || id === 'snowman' || id === 'sprout' || id === 'doom')) return -9;
+    if (on(id) && (id === 'lantern' || id === 'mine' || id === 'ancestor' ? on(id) > 1 : WORN.has(id) || id === 'bonewall' || id === 'snowman' || id === 'sprout' || id === 'doom')) return -9;
     switch (id) {
       case 'frost': case 'nature': return value + 4;
       case 'storm': case 'orb': return value + (body.soakLeft > 1 ? 6 : 0);
@@ -190,7 +190,9 @@ export class Shadow {
       case 'flare': return value + 5;
       case 'stillness': return value + 9;
       case 'doom': return value + 6;
-      case 'eclipse': case 'lighthouse': return value + 8;
+      case 'eclipse': case 'lighthouse': case 'procession': return value + 8;
+      case 'ancestor': case 'bonewall': return value + 6 * care;
+      case 'whisper': return value + 4;
       default: return value + (isSignature(id) ? 2 : 0);
     }
   }

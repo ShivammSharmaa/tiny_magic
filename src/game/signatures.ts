@@ -2,10 +2,11 @@ import type { SignatureId } from '../spells';
 import { grant, shield, dodged } from './boons';
 import { SPARE_PARTS, SPARE_WARD } from './characters';
 import { ahead, angleTo, distance, end, heal, hurtGolem, interrupt, pushGolem, standing, turnBetween, wearing } from './combat';
-import { ignite, root, slow, smash, soak, toGolem, type Effect } from './effects';
-import { alliesOf } from './duel';
-import { ROCK_SPEED } from './golem';
+import { WALL_WIDTH, ignite, root, slow, smash, soak, toGolem, touchesWall, type Effect } from './effects';
+import { alliesOf, rivals } from './duel';
+import { ROCK_SPEED, WARNING } from './golem';
 import { loadout } from './loadout';
+import { aside } from './places';
 import { ARENA_RADIUS, getUp, keepInside, type Player, type World } from './world';
 
 /** Seconds each lasts at full strength. */
@@ -14,6 +15,7 @@ export const SIGNATURE_LIFE: Record<SignatureId, number> = {
   stillness: 6, doom: 6.6, rewind: 0.8, eclipse: 5,
   stag: 1.4, barkskin: 6, tether: 4, heartwood: 7,
   lantern: 14, flare: 0.8, mine: 15, lighthouse: 10.2,
+  ancestor: 14, bonewall: 6, whisper: 8, procession: 8,
 };
 
 /** How much more an open boss takes, how much of a blinded boss's blows gets through, and how much bark lets through. */
@@ -55,6 +57,40 @@ export const BEAM_RANGE = 12, LIT_RADIUS = 7;
 export const BEAM_TURN = 2, BEAM_FAST = 1.33;
 export const BEAM_FIRST = 1;
 const BEAM = 6.4;
+/** An ancestor: how fast it walks, how close it stands to the boss and still reaches it, and how often it strikes. */
+const ANCESTOR_SPEED = 5, ANCESTOR_STANDS = 0.9, ANCESTOR = 2.9, ANCESTOR_LONG = 20, ANCESTOR_BODY = 0.4, /** How far apart two of them stand. */ ANCESTOR_APART = 1.4;
+export const ANCESTOR_REACH = 2, ANCESTOR_EVERY = 1.6;
+/** The share of a blow that still gets through when an ancestor steps in, and the smallest blow they get up for. */
+export const KINSHIP = 0.5, KINSHIP_LEAST = 4;
+export const BONE = 5, BONES = 3;
+const BONES_AHEAD = 3, BONES_HEAL = 2, BONES_SHELTER = 5;
+const WHISPER = 10, HUSHED_FOR = 1;
+/** How far into its warning an attack gets before a whisper breaks it off. */
+export const HUSHED_AFTER = 0.4;
+/** Seven of them, how long each takes to reach the boss, and how far behind each other they are. */
+export const WALKERS = 7, WALK_SECONDS = 1.4, WALK_GAP = 0.9;
+export const PROCESSION_GUARDS = 3;
+const WALKER = 5.5, PROCESSION_RANGE = 16, PROCESSION_BEHIND = 2, LANTERNS_BURN = 2;
+
+/** Someone from Mora's family takes a part of a blow that is about to land. Gives whether anyone did. A procession goes before her own ancestors, who would have to leave for it. */
+export function stepsIn(w: World, p: Player, amount: number): boolean {
+  if (amount < KINSHIP_LEAST) return false;
+  const walk = w.effects.find(e => e.kind === 'procession' && e.age < e.life && (e.guards ?? 0) > 0 && !rivals(w, e.by, p.id));
+  const near = walk ?? w.effects.filter(e => e.kind === 'ancestor' && e.by === p.id && e.age < e.life).sort((a, b) => distance(a, p) - distance(b, p))[0];
+  if (!near) return false;
+  if (walk) walk.guards!--; else end(w, near);
+  w.events.push({ type: 'kinship', who: p.id, kind: near.kind, x: near.x, z: near.z });
+  return true;
+}
+
+/** A Bone wall has stopped something, and throws a bone back at whoever stands where the boss would. */
+export function throwBone(w: World, e: Effect): void {
+  w.events.push({ type: 'blocked' });
+  if (e.stage >= BONES) return;
+  e.stage++;
+  w.events.push({ type: 'bone', x: e.x, z: e.z });
+  hurtGolem(w, BONE * e.power, 'bonewall', false, e.by);
+}
 
 /** A blow that comes in while Parry is up goes back at the boss. Gives whether there was one. */
 export function turnBack(w: World, p: Player): boolean {
@@ -121,7 +157,7 @@ function hold(w: World, seconds: number) {
 }
 const expose = (w: World, seconds: number) => { if (w.golem) w.golem.exposedLeft = Math.max(w.golem.exposedLeft, seconds); };
 
-/** Wick can have two of each device. The oldest makes room for a new one. */
+/** Wick can have two of each device, and Mora two ancestors. The oldest makes room for a new one. */
 function makeRoom(w: World, e: Effect) {
   const mine = w.effects.filter(o => o.kind === e.kind && o.by === e.by);
   for (const old of mine.slice(0, Math.max(0, mine.length - MOST_DEVICES))) end(w, old);
@@ -198,7 +234,62 @@ export function beginSignature(w: World, e: Effect): void {
       Object.assign(e, ahead(p, e.angle - 0.9, 2.4));
       keepInside(e, 1.5);
       break;
+    case 'ancestor':
+      Object.assign(e, ahead(p, e.angle - 0.8, 1.6));
+      keepInside(e, 1);
+      if (e.twist) e.life = ANCESTOR_LONG;
+      makeRoom(w, e);
+      break;
+    case 'bonewall':
+      Object.assign(e, ahead(p, e.angle, BONES_AHEAD));
+      aid(w, p);
+      break;
+    case 'whisper':
+      if (!g || distance(p, g) > DOOM_RANGE || turnBetween(angleTo(p, g), e.angle) > DOOM_AIM) { e.age = e.life; break; } // nobody there to call
+      Object.assign(e, { x: g.x, z: g.z });
+      strike(w, e, WHISPER);
+      if (g.rival === undefined) break;
+      hush(w, e); // a wizard has no attack to wait for
+      break;
+    case 'procession':
+      Object.assign(e, ahead(p, e.angle, -PROCESSION_BEHIND));
+      keepInside(e, 0.5);
+      e.guards = PROCESSION_GUARDS;
+      break;
   }
+}
+/** The whisper breaks off what the boss is doing, and is used up. */
+function hush(w: World, e: Effect) {
+  e.stage = 1;
+  e.life = e.age + 0.6;
+  interrupt(w);
+  if (e.twist) hold(w, HUSHED_FOR);
+  w.events.push({ type: 'hushed', x: e.x, z: e.z });
+}
+
+/** An ancestor walks up to the boss, and round a column in the way. */
+function follow(w: World, e: Effect, g: { x: number; z: number }, dt: number) {
+  const gap = toGolem(w, e) - ANCESTOR_STANDS;
+  e.angle = angleTo(e, g);
+  if (gap <= 0.01) { // the one who came later goes round the boss until there is room
+    if (!w.effects.some(o => o.kind === 'ancestor' && o.id < e.id && distance(o, e) < ANCESTOR_APART)) return;
+    const next = ahead(e, e.angle + Math.PI / 2, ANCESTOR_SPEED * 0.5 * dt);
+    aside(w.land, next, ANCESTOR_BODY);
+    Object.assign(e, { x: next.x, z: next.z });
+    return;
+  }
+  const far = Math.min(gap, ANCESTOR_SPEED * dt), to = ahead(e, e.angle, far);
+  if (aside(w.land, to, ANCESTOR_BODY)) {
+    const back = distance(e, to), side = Math.sin(angleTo(e, to) - e.angle) < 0 ? -1 : 1; // the way it is already turning
+    if (back < far) Object.assign(to, ahead(to, e.angle + (side * Math.PI) / 2, far - back));
+    aside(w.land, to, ANCESTOR_BODY);
+  }
+  Object.assign(e, { x: to.x, z: to.z });
+}
+/** Whether someone stands in the shelter of a Bone wall, on the side it was cast from. */
+function behind(e: Effect, p: { x: number; z: number }): boolean {
+  const dx = p.x - e.x, dz = p.z - e.z, sin = Math.sin(e.angle), cos = Math.cos(e.angle), off = dx * sin - dz * cos;
+  return off < 0 && off > -BONES_SHELTER && Math.abs(dx * cos + dz * sin) <= (WALL_WIDTH * e.size) / 2;
 }
 
 /** Moves a character's own spell on. */
@@ -343,6 +434,34 @@ export function moveSignature(w: World, e: Effect, dt: number): void {
         if (near <= BEAM_RANGE) strike(w, e, BEAM);
       }
       for (const p of alliesOf(w, e.by)) if (distance(p, e) <= LIT_RADIUS) grant(w, p, 'lit', 0.15);
+      break;
+    case 'ancestor':
+      if (g && near < Infinity) follow(w, e, g, dt);
+      while (e.age >= (e.stage + 1) * ANCESTOR_EVERY) {
+        e.stage++;
+        if (toGolem(w, e) <= ANCESTOR_REACH) strike(w, e, ANCESTOR);
+      }
+      break;
+    case 'bonewall':
+      w.rocks = w.rocks.filter(rock => {
+        if (rock.friendly || !touchesWall(e, rock, 0.5)) return true;
+        throwBone(w, e);
+        return false;
+      });
+      if (e.twist) for (const p of alliesOf(w, e.by)) if (behind(e, p) && !already(w, e, o => o.twist === true && behind(o, p))) heal(p, BONES_HEAL * e.power * dt);
+      break;
+    case 'whisper':
+      if (!g || e.stage || g.rival !== undefined) break;
+      Object.assign(e, { x: g.x, z: g.z });
+      if (g.state === 'warn' && g.attack && g.timer <= WARNING[g.attack] - HUSHED_AFTER) hush(w, e);
+      break;
+    case 'procession':
+      while (e.stage < WALKERS && e.age >= WALK_SECONDS + e.stage * WALK_GAP) {
+        e.stage++;
+        if (near > PROCESSION_RANGE) continue;
+        strike(w, e, WALKER);
+        if (e.twist) ignite(w, LANTERNS_BURN, e.by);
+      }
       break;
   }
 }

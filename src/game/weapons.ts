@@ -4,6 +4,7 @@ import { ahead, angleTo, distance, heal, hurtGolem, standing, turnBetween, weari
 import { loadout } from './loadout';
 import { crush } from './mechanics';
 import { solidAt } from './places';
+import { ANCESTOR_REACH } from './signatures';
 import { against, alliesOf, goesFor } from './duel';
 import type { Player, World } from './world';
 
@@ -14,7 +15,7 @@ import type { Player, World } from './world';
  */
 export interface Weapon { name: string; /** What to call it in the game. */ word: string; story: string; /** Seconds between attacks. */ every: number; range: string; attack: string; three: string; spell: string }
 
-export const BOLT = 1.2, BEAM = 3, ECHO = 2.2, MOON = 1.6, SWEEP = 2.4, POUND = 4, FLAME = 1.2, SPIRIT = 2.2;
+export const BOLT = 1.2, BEAM = 3, ECHO = 2.2, MOON = 1.6, SWEEP = 2.4, POUND = 4, FLAME = 1.2, SPIRIT = 2.2, RING = 1.5, TOLL = 2.4, KNELL = 1.6;
 export const POUND_HEALS = 1.5, SPIRIT_MANA = 6;
 /** How much harder a weapon hits for each accurate cast in a row. */
 export const STREAK_HONES = 0.1;
@@ -29,6 +30,8 @@ const MOON_SPEED = 15, MOON_RANGE = 10, MOON_SEES = 14, MOON_RESTS = 1.4;
 export const SWEEP_REACH = 3.6, POUND_REACH = 5;
 const SWEEP_LANDS = 0.12, POUND_LANDS = 0.24, POUND_RESTS = 1, POUND_CARES = 6;
 const FLAME_SPEED = 10, SOUL_SPEED = 16, SPIRIT_SPEED = 11, SPIRIT_FANS = 0.25;
+export const RING_REACH = 6, RING_DEGREES = 100;
+const RING_LANDS = 0.12, RINGS_LAST = 4;
 /** How far off a boss may be and still draw in an orb or an echo. */
 const AIM_HELP = Math.PI / 3;
 /** The most of anything a weapon can fill up with: circles, orbs, swings or souls. */
@@ -59,6 +62,12 @@ export const WEAPONS: Record<CharacterId, Weapon> = {
     three: `Each hit brings a soul back. With three, the next attack lets them all loose for ${SPIRIT} damage each, and gives you ${SPIRIT_MANA} mana.`,
     spell: 'Every spell you let go catches a soul too.',
   },
+  mora: {
+    name: 'Evening Bell', word: 'bell', every: 0.7, range: `${RING_REACH} steps, wide`, story: 'Rung every evening at the same time, so that nobody out there feels forgotten.',
+    attack: `A ring of sound in front of you for ${RING} damage.`,
+    three: `Every third hit is a deep toll for ${TOLL} damage, and each ancestor beside the boss strikes at once for ${KNELL}.`,
+    spell: 'Every spell you let go counts as a hit.',
+  },
 };
 
 /** A wizard's weapon. The times are on the world's clock. */
@@ -76,7 +85,7 @@ export interface Armed {
 }
 export const unused = (): Armed => ({ next: 0, asked: -1, count: 0, until: 0, charged: 0, turn: 0, back: [0, 0, 0], hit: [-99, -99, -99] });
 
-export type StrikeKind = 'bolt' | 'beam' | 'echo' | 'moon' | 'sweep' | 'pound' | 'flame' | 'spirit';
+export type StrikeKind = 'bolt' | 'beam' | 'echo' | 'moon' | 'sweep' | 'pound' | 'flame' | 'spirit' | 'ring' | 'toll';
 /** Something a weapon has sent out. It is not a spell, but it hurts a boss as its element does. */
 export interface Strike {
   id: number; kind: StrikeKind; by: number; x: number; z: number; angle: number;
@@ -92,10 +101,12 @@ export interface Strike {
   on?: number;
 }
 
-const FLIES: Record<StrikeKind, number> = { bolt: BOLT_RANGE / BOLT_SPEED, beam: 0.45, echo: ECHO_RANGE / BOLT_SPEED, moon: 4, sweep: 0.36, pound: 0.7, flame: 2.6, spirit: 3 };
+const FLIES: Record<StrikeKind, number> = { bolt: BOLT_RANGE / BOLT_SPEED, beam: 0.45, echo: ECHO_RANGE / BOLT_SPEED, moon: 4, sweep: 0.36, pound: 0.7, flame: 2.6, spirit: 3, ring: 0.45, toll: 0.8 };
+/** Attacks that begin at the wizard, and not a little ahead. */
+const FROM_THEM: ReadonlySet<StrikeKind> = new Set(['sweep', 'pound', 'beam', 'ring', 'toll']);
 
 function send(w: World, p: Player, kind: StrikeKind, slot: number, angle: number, more: Partial<Strike> = {}): void {
-  const from = kind === 'sweep' || kind === 'pound' || kind === 'beam' ? p : ahead(p, angle, 0.6);
+  const from = FROM_THEM.has(kind) ? p : ahead(p, angle, 0.6);
   w.strikes.push({ id: w.nextId++, kind, by: p.id, x: from.x, z: from.z, angle, age: 0, life: FLIES[kind], power: 1 + STREAK_HONES * p.streak, slot, element: loadout(p.kit)!.build.elements[slot], stage: 0, seeks: false, ...(w.golem?.rival !== undefined && { on: w.golem.rival }), ...more });
 }
 
@@ -143,6 +154,11 @@ function attack(w: World, p: Player, aim: number, who: CharacterId): StrikeKind 
         for (const each of [0, 1, 2]) send(w, p, kind, each, aim + (each - 1) * 0.9, { seeks: true });
       } else send(w, p, kind, slot, aim + (slot - 1) * 0.5, { seeks: true });
       break;
+    case 'mora':
+      kind = a.count >= STEPS - 1 ? 'toll' : 'ring';
+      if (kind === 'toll') a.count = 0;
+      send(w, p, kind, slot, aim);
+      break;
   }
   a.turn = (slot + 1) % 3;
   a.next = w.time + rest;
@@ -179,6 +195,7 @@ export function follow(w: World, p: Player, kind: SpellKind, aim: number): void 
     case 'sable': atHand(w, p).forEach((slot, i) => throwMoon(w, p, slot, aim, i * 0.09)); break;
     case 'linden': a.charged = w.time + POUND_AFTER_SPELL; break;
     case 'wick': fill(w, a, FOR_GOOD); break;
+    case 'mora': fill(w, a, RINGS_LAST); break;
   }
 }
 
@@ -273,6 +290,12 @@ function move(w: World, s: Strike, p: Player, was: number, dt: number) {
     case 'spirit':
       s.seeks = s.age > SPIRIT_FANS;
       if (fly(w, s, SPIRIT_SPEED, dt)) { hits(w, s, SPIRIT); gone(); }
+      break;
+    case 'ring': case 'toll':
+      if (s.stage || s.age < RING_LANDS) break;
+      s.stage = 1;
+      if (inCone(w, s, RING_REACH, RING_DEGREES)) { hits(w, s, s.kind === 'toll' ? TOLL : RING); if (s.kind === 'ring') fill(w, a, RINGS_LAST); }
+      if (s.kind === 'toll') for (const e of w.effects) if (e.kind === 'ancestor' && e.by === p.id && toGolem(w, e) <= ANCESTOR_REACH) { hits(w, s, KNELL); w.events.push({ type: 'knell', x: e.x, z: e.z }); }
       break;
   }
 }

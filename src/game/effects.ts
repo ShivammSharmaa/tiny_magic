@@ -1,6 +1,6 @@
 import { elementsOf, isSignature, isSpell, mixOf, type MixId, type SpellId, type SpellKind } from '../spells';
 import { loadout } from './loadout';
-import { SIGNATURE_LIFE, beginSignature, moveSignature } from './signatures';
+import { SIGNATURE_LIFE, beginSignature, moveSignature, throwBone } from './signatures';
 import { ahead, angleTo, distance, end, heal, hurtGolem, interrupt, pushGolem, standing, turnBetween, wearing } from './combat';
 import { BREACH_RADIUS, GOLEM_BODY, inLanes, rooted, slamRadius, type Golem } from './golem';
 import { crack, freezeTide } from './mechanics';
@@ -20,6 +20,8 @@ export interface Effect {
   twist?: boolean; cast?: number; landed?: boolean;
   /** In a duel, the rival it was sent at. */
   on?: number;
+  /** How many more blows a procession takes the edge off. */
+  guards?: number;
 }
 
 /** Seconds each spell lasts at full power. Instant spells stay briefly so they can be seen. */
@@ -34,9 +36,9 @@ const LIFE: Record<SpellKind, number> = {
   ...SIGNATURE_LIFE,
 };
 /** Spells whose length depends on how well they were cast. */
-const LASTING: ReadonlySet<SpellKind> = new Set(['stone', 'steam', 'lavawall', 'firewhirl', 'icewall', 'blizzard', 'mudpit', 'phoenix', 'tailwind', 'snowman', 'bubble', 'wildfire', 'thornwall', 'stillness', 'barkskin']);
+const LASTING: ReadonlySet<SpellKind> = new Set(['stone', 'steam', 'lavawall', 'firewhirl', 'icewall', 'blizzard', 'mudpit', 'phoenix', 'tailwind', 'snowman', 'bubble', 'wildfire', 'thornwall', 'stillness', 'barkskin', 'bonewall']);
 /** Things to stand behind, which some builds make last longer. */
-const WALLS: ReadonlySet<SpellKind> = new Set(['stone', 'icewall', 'lavawall', 'thornwall']);
+const WALLS: ReadonlySet<SpellKind> = new Set(['stone', 'icewall', 'lavawall', 'thornwall', 'bonewall']);
 /** Spells that stay on a wizard and move with them. A second one of a kind replaces the first. */
 export const WORN: ReadonlySet<SpellKind> = new Set(['stone', 'phoenix', 'tailwind', 'overcharge', 'bubble', 'jet', 'petalstorm', 'dash', 'parry', 'runestorm', 'barkskin', 'tether']);
 const ONE_EACH: ReadonlySet<SpellKind> = new Set([...WORN, 'snowman', 'sprout']);
@@ -218,7 +220,7 @@ export function inLine(w: World, e: Aimed, range: number, halfWidth: number): bo
   return turn < Math.PI / 2 && Math.sin(turn) * distance(e, w.golem!) <= halfWidth + bodyOf(w.golem!);
 }
 /** Whether something this wide touches a wall. */
-function touchesWall(e: Effect, p: { x: number; z: number }, radius: number): boolean {
+export function touchesWall(e: Effect, p: { x: number; z: number }, radius: number): boolean {
   const dx = p.x - e.x, dz = p.z - e.z, sin = Math.sin(e.angle), cos = Math.cos(e.angle);
   return Math.abs(dx * cos + dz * sin) <= (WALL_WIDTH * e.size) / 2 + radius && Math.abs(dx * sin - dz * cos) <= 0.5 + radius;
 }
@@ -227,16 +229,23 @@ function touchesWall(e: Effect, p: { x: number; z: number }, radius: number): bo
 function walled(w: World, from: { x: number; z: number }, g: Golem): boolean {
   return g.rival !== undefined && w.effects.some(e => {
     if (!WALLS.has(e.kind) || e.kind === 'stone' || rivals(w, e.by, g.rival!)) return false;
-    const sin = Math.sin(e.angle), cos = Math.cos(e.angle), off = (p: { x: number; z: number }) => (p.x - e.x) * sin - (p.z - e.z) * cos, along = (p: { x: number; z: number }) => (p.x - e.x) * cos + (p.z - e.z) * sin;
-    const a = off(from), b = off(g);
-    return a * b < 0 && Math.abs(along(from) + ((along(g) - along(from)) * a) / (a - b)) <= (WALL_WIDTH * e.size) / 2;
+    return between(e, from, g);
   });
 }
+/** Whether a wall crosses the straight line from one spot to another. */
+function between(e: Effect, from: { x: number; z: number }, to: { x: number; z: number }): boolean {
+  const sin = Math.sin(e.angle), cos = Math.cos(e.angle), off = (p: { x: number; z: number }) => (p.x - e.x) * sin - (p.z - e.z) * cos, along = (p: { x: number; z: number }) => (p.x - e.x) * cos + (p.z - e.z) * sin;
+  const a = off(from), b = off(to);
+  return a * b < 0 && Math.abs(along(from) + ((along(to) - along(from)) * a) / (a - b)) <= (WALL_WIDTH * e.size) / 2;
+}
+/** The Bone wall that shelters a wizard from what comes from a spot, if one does. */
+export const boned = (w: World, p: Player, from: { x: number; z: number }): Effect | undefined => w.effects.find(e => e.kind === 'bonewall' && !rivals(w, e.by, p.id) && between(e, from, p));
 /** Whether a shot in a duel meets a wall or a Snowman of the other side. A Snowman bursts. */
 export function inWay(w: World, shot: { x: number; z: number; by: number }): boolean {
   if (!w.duel) return false;
   const e = w.effects.find(o => rivals(w, o.by, shot.by) && (o.kind === 'snowman' ? !o.stage && distance(o, shot) <= 0.9 : WALLS.has(o.kind) && o.kind !== 'stone' && touchesWall(o, shot, 0.1)));
   if (e?.kind === 'snowman') burstSnow(w, e);
+  if (e?.kind === 'bonewall') against(w, w.players.find(p => p.id === shot.by) ?? null, () => throwBone(w, e));
   return !!e;
 }
 function burstSnow(w: World, e: Effect) {

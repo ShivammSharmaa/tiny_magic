@@ -27,11 +27,11 @@ function wrong(w: World): string | null {
 /** Half the health of the weakest boss: more than any one blow may do, even great, charged and merged, with every bonus there is. */
 const HARDEST = Math.min(...BOSS_LIST.map(b => healthFor(1, b))) / 2;
 
-test('all 140 builds can cast everything at once, and nothing leaves its limits, piles up or goes on for ever', () => {
+test('all 175 builds can cast everything at once, and nothing leaves its limits, piles up or goes on for ever', () => {
   let hardest = 0, casts = 0;
-  for (let round = 0; round < KITS / 4; round++) {
+  for (let round = 0; round < Math.ceil(KITS / 4); round++) {
     const random = seeded(round + 1), boss = BOSS_LIST[round % BOSS_LIST.length], about = `round ${round}, ${boss}`;
-    const w = createTeamWorld('fight', [0, 1, 2, 3].map(slot => ({ id: slot + 1, slot, name: '', kit: slot * (KITS / 4) + round })), boss);
+    const w = createTeamWorld('fight', [0, 1, 2, 3].map(slot => ({ id: slot + 1, slot, name: '', kit: (slot * Math.ceil(KITS / 4) + round) % KITS })), boss);
     w.golem!.hp = w.golem!.maxHp = 1e7;
     for (let i = 0; i < 400; i++) {
       const acts = new Map<number, Act>();

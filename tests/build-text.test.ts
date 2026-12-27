@@ -83,6 +83,8 @@ test('the weapon line shows how many of its three steps are filled, and what tha
   expect(now('linden', { count: 1 })).toMatchObject({ filled: 1, text: 'Staff', ready: false });
   expect(now('linden', { count: 2 })).toMatchObject({ filled: 2, text: 'Next, a ground slam', ready: true });
   expect(now('linden', { charged: 51 })).toMatchObject({ text: 'Next, a ground slam', ready: true });
+  expect(now('mora', { count: 2, until: 52 })).toMatchObject({ filled: 2, text: 'Next, a deep toll', ready: true });
+  expect(now('mora', { count: 2, until: 49 })).toMatchObject({ text: 'Bell', ready: false }); // too late, it starts over
   expect(now('wick', { count: 3 })).toMatchObject({ filled: 3, text: 'Attack to free the souls', ready: true });
 });
 

@@ -46,7 +46,7 @@ for (const [name, level] of [['quiet', 0], ['moderate noise', 0.05]] as const) f
   });
 
 // Every name is listened for here, of all characters' spells that were recorded. In the game it is only those cast a hundred times.
-const NAMES = { fire: null, wind: null, orb: null, nature: null, water: null, bubble: null, runestorm: 'arlo', parry: 'arlo', lighthouse: 'wick', heartwood: 'linden' };
+const NAMES = { fire: null, wind: null, orb: null, nature: null, water: null, bubble: null, runestorm: 'arlo', parry: 'arlo', lighthouse: 'wick', heartwood: 'linden', ancestor: 'mora', bonewall: 'mora', whisper: 'mora', procession: 'mora' };
 for (const voice of ['0', '1']) test(`speaker ${voice}: the names of spells are enough for a rapid cast, and never cast another`, async () => {
   for (const level of [0, 0.05]) {
     await noise(level);

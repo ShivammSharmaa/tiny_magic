@@ -44,6 +44,7 @@ export function weaponNow({ kit, weapon: a }: Player, time: number): WeaponNow |
   const say = (text = name, ready = false): WeaponNow => ({ filled: a.count, next: a.turn, text, ready });
   if (who === 'arlo') return charged ? say('Attack now for a beam', true) : a.count ? say(`Cast through your ${a.count > 1 ? 'circles' : 'circle'}`, a.count === STEPS) : say();
   if (who === 'linden' && (charged || a.count === STEPS - 1)) return say('Next, a ground slam', true);
+  if (who === 'mora' && a.count === STEPS - 1 && a.until > time) return say('Next, a deep toll', true);
   if (who === 'wick' && a.count === STEPS) return say('Attack to free the souls', true);
   return say();
 }

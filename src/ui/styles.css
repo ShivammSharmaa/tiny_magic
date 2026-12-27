@@ -289,10 +289,10 @@ a { color: var(--lamp); }
 .pick-elements { grid-area: elements; border-radius: 0.8rem 2.2rem 0.8rem 2.2rem; }
 .pick-figure { grid-area: figure; min-height: 0; }
 .pick-who { grid-area: who; text-align: center; }
-.pick-names { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; }
-.pick-names button { padding: 0.4rem 0.3rem; line-height: 1.15; border-color: var(--spell); }
+.pick-names { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.45rem; }
+.pick-names button { padding: 0.4rem 0.1rem; line-height: 1.15; border-color: var(--spell); }
 .pick-names b, .pick-names small { display: block; }
-.pick-names small { font-size: 0.8rem; font-weight: 600; }
+.pick-names small { font-size: 0.75rem; font-weight: 600; }
 .pick-names button[aria-pressed='true'] { background: var(--shine); color: var(--ink); border-color: #fff0b0; }
 .pick-go { grid-area: go; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
 .pick-go .main { font-size: 1.25rem; padding: 0.6rem 1.6rem; }

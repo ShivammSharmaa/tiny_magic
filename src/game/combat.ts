@@ -7,7 +7,7 @@ import { WADING, chill, defence, flooded } from './mechanics';
 import { GOLEM_BODY, rooted, type Golem } from './golem';
 import { rebirth, slow, type Effect } from './effects';
 import { loadout } from './loadout';
-import { BARKED, DOOM_MOST, DOOM_SHARE, EXPOSED, WEAKENED, turnBack } from './signatures';
+import { BARKED, DOOM_MOST, DOOM_SHARE, EXPOSED, KINSHIP, WEAKENED, stepsIn, turnBack } from './signatures';
 import { beside } from './places';
 import { keepInside, type Player, type World } from './world';
 
@@ -81,7 +81,7 @@ export function hitPlayer(w: World, amount: number, from: Spot, p = w.player): v
 /** A blow that nothing stopped. The titan's cold comes with every one, and frozen bark slows the boss that strikes it. */
 function land(w: World, amount: number, p: Player, element?: ElementId) {
   const bark = wearing(w, p, 'barkskin');
-  hurtPlayer(w, amount, p, w.golem?.boss === 'titan' && !w.golem.dummy, element);
+  hurtPlayer(w, amount, p, w.golem?.boss === 'titan' && !w.golem.dummy, element, undefined, eased(w, p, amount));
   if (bark?.twist) slow(w, 3, p.id);
 }
 
@@ -102,20 +102,22 @@ export function stepBlows(w: World, dt: number): void {
     const from = w.duel && w.players.find(q => q.id === blow.by);
     if (w.duel ? saved(w, p, from ?? undefined) : avoided(w, blow, p)) continue;
     if ((blow.wait -= dt) > 0) w.blows.push(blow);
-    else if (w.duel) hurtPlayer(w, blow.amount, p, false, undefined, from?.body ?? null);
+    else if (w.duel) hurtPlayer(w, blow.amount, p, false, undefined, from?.body ?? null, eased(w, p, blow.amount));
     else land(w, blow.amount, p, blow.element);
   }
 }
 
 /** The least of any blow that gets through, however many things soften it. */
 const LEAST_THROUGH = 0.4;
-/** How much of a boss's harm reaches a wizard: their elements, bark, and a boss that can't see. */
-const through = (w: World, p: Player, element: ElementId | undefined, dealer: Golem | null) => Math.max(LEAST_THROUGH,
-  ((element && loadout(p.kit)?.taken[element]) || 1) * (wearing(w, p, 'barkskin') ? BARKED : 1) * (dealer && dealer.weakLeft > 0 ? WEAKENED : 1));
+/** How much of one blow is left once someone from Mora's family has stepped in. */
+export const eased = (w: World, p: Player, amount: number) => (stepsIn(w, p, amount) ? KINSHIP : 1);
+/** How much of a boss's harm reaches a wizard: their elements, bark, a boss that can't see, and what already softened this blow. */
+const through = (w: World, p: Player, element: ElementId | undefined, dealer: Golem | null, softened: number) => Math.max(LEAST_THROUGH,
+  ((element && loadout(p.kit)?.taken[element]) || 1) * (wearing(w, p, 'barkskin') ? BARKED : 1) * (dealer && dealer.weakLeft > 0 ? WEAKENED : 1) * softened);
 
 /** Takes health from a wizard, with no dodge or Shield check. The caller has done what it needs to. A ward goes first. */
-export function hurtPlayer(w: World, amount: number, p: Player, cold = false, element?: ElementId, dealer: Golem | null = w.duel ? null : w.golem) {
-  amount *= through(w, p, element, dealer);
+export function hurtPlayer(w: World, amount: number, p: Player, cold = false, element?: ElementId, dealer: Golem | null = w.duel ? null : w.golem, softened = 1) {
+  amount *= through(w, p, element, dealer, softened);
   if (p.ward > 0) {
     const taken = Math.min(p.ward, amount);
     p.ward -= taken;

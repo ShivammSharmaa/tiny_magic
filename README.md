@@ -2,11 +2,11 @@
 
 A wizard game for the browser. Speak a chant or draw a rune to cast. The better you cast it, the likelier it is to work, and a chant with changed words can turn into a different spell.
 
-It has four characters with spells of their own, a garden to practise in, six bosses (a stone golem, a fire dragon, a frost titan, a storm roc, an ancient tree and a tide kraken) that each have a level of their own, an arena for duels, seven elements with three spells each, and twenty-one changed spells. Choose who to fight from **Choose a boss** on the title or pause screen, alone or with up to three friends, or choose **Duel a shadow** to fight a wizard that the game plays.
+It has five characters with spells of their own, a garden to practise in, six bosses (a stone golem, a fire dragon, a frost titan, a storm roc, an ancient tree and a tide kraken) that each have a level of their own, an arena for duels, seven elements with three spells each, and twenty-one changed spells. Choose who to fight from **Choose a boss** on the title or pause screen, alone or with up to three friends, or choose **Duel a shadow** to fight a wizard that the game plays.
 
 ## Characters
 
-Before the first game you choose one of four characters and exactly three of the seven elements. You can change both from the title and pause screens, and in the lobby.
+Before the first game you choose one of five characters and exactly three of the seven elements. You can change both from the title and pause screens, and in the lobby.
 
 | Character | Role | Passive | Own spells (the last is an ultimate) |
 |---|---|---|---|
@@ -14,6 +14,7 @@ Before the first game you choose one of four characters and exactly three of the
 | **Sable**, the Veiled Oracle | Controller | Held spells grow up to 20% stronger | Still hour, Doom mark, Rewind, Eclipse |
 | **Linden**, the Grove Warden | Guardian | Healing they don't need becomes a ward | Stag spirit, Bark skin, Life tether, Heart of the forest |
 | **Wick**, the Lamplighter | Tinkerer | Used-up devices give back mana and a small ward | Lantern turret, Blinding flare, Clockwork mine, Great lighthouse |
+| **Mora**, the Bone Listener | Summoner | An ancestor she has called takes half of a blow for her | Call ancestor, Bone wall, Grave whisper, Night procession |
 
 ### Weapons
 
@@ -25,6 +26,7 @@ Each character also has a weapon to fight with between spells. Click with no spe
 | **Sable** | Three orbs | The next orb flies to the boss and back. Closer is faster | The boss is slowed | A spell takes every orb at hand with it |
 | **Linden** | A living staff | A wide swing, for which you have to be close | The third is a ground slam that heals you and friends close by, and crushes saplings | The swing after a spell is a slam at once |
 | **Wick** | Three lanterns | A flame that finds the boss by itself | Three souls in the lanterns, which the next attack lets loose for damage and mana | A spell catches a soul too |
+| **Mora** | A bronze hand bell | A wide ring of sound in front of you | The third is a deep toll, and every ancestor beside the boss strikes at once | A spell counts as a hit |
 
 Weapons do a quarter to a third of the damage, and bosses have 30% more health to make up for it. Spells still win fights, and each accurate cast in a row makes the weapon 10% stronger. The rules are in `src/game/weapons.ts`.
 
@@ -268,7 +270,7 @@ Then put the address it prints, starting with `wss://`, in `.env.production`, an
 ```
 npm test                 # rules: casting, spells, golem, teams, saving, accounts
 npm run e2e              # the real game in Chrome and Edge, about 25 minutes
-npm run balance          # thousands of simulated fights with all 140 builds, about a minute (also: team, spells, duels)
+npm run balance          # thousands of simulated fights with all 175 builds, about a minute (also: team, spells, duels)
 npm run bench            # how long the rules take for one cast
 npm run e2e:firefox      # first: npx playwright install firefox
 npx playwright test --project=look   # screenshots and frame rate, for a person to judge

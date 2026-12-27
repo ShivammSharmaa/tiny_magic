@@ -40,6 +40,7 @@ const TOUCH: Record<SpellKind, Touch> = {
   stillness: { start: { r: 4.5, power: 1.2, lift: 0.4 } }, doom: { boom: { r: 3.6, power: 9, lift: 1, mark: ZAP } }, rewind: { start: { r: 2.2, power: 3, lift: 0.4 } }, eclipse: { live: { r: 6, spin: 3, pull: 3, rise: 1.5 }, boom: { r: 3, power: 6, lift: 0.8, mark: ZAP } },
   stag: { live: { r: 1.2, solid: true, mark: DENT } }, barkskin: { start: { r: 2, power: 2.5, lift: 0.5, mark: DENT } }, tether: {}, heartwood: { start: { r: 6, power: 4, lift: 0.8, mark: DENT } },
   lantern: { start: { r: 1.2, power: 2, lift: 0.3 } }, flare: { boom: { r: 3.4, power: 6, lift: 0.6 } }, mine: { boom: { r: 3.6, power: 10, lift: 1, mark: BURN } }, lighthouse: { start: { r: 2.4, power: 4, lift: 0.5, mark: DENT } },
+  ancestor: { start: { r: 1.6, power: 1.5, lift: 0.4 } }, bonewall: { start: { r: 1.5, power: 4, lift: 0.8, wall: true, mark: DENT } }, whisper: { start: { r: 2.4, power: 2, lift: 0.3 } }, procession: { start: { r: 2.6, power: 2, lift: 0.4 } },
 };
 /** What the breath of each boss leaves behind. */
 const BREATHS: Partial<Record<BossId, Mark>> = { dragon: BURN, titan: ICE, roc: ZAP };

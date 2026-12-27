@@ -182,7 +182,7 @@ export class Screens {
     if (this.plain) return null;
     const c = build && CHARACTERS[build.character];
     return el('div', { class: 'playing', 'data-testid': 'playing' },
-      el('p', {}, build ? `Playing as ${c!.name} ${c!.title}, with ${listOf(build.elements)}.` : 'Four wizards to choose from. Each has spells of their own, and you add three elements.'),
+      el('p', {}, build ? `Playing as ${c!.name} ${c!.title}, with ${listOf(build.elements)}.` : 'Five wizards to choose from. Each has spells of their own, and you add three elements.'),
       button(build ? 'Change character' : 'Choose your wizard', () => this.character(label, then)));
   }
 
@@ -361,7 +361,7 @@ export class Screens {
         !this.plain && el('small', { class: 'numbers' }, `${KIND_NAMES[SPECS[s.id].kind]}. ${numbers(s.id, known ? l : null)}.`)));
   }
 
-  /** The four characters with the spells only they have. */
+  /** The characters with the spells only they have. */
   private bookCharacters(body: HTMLElement) {
     body.append(...this.theirs.flatMap(id => {
       const c = CHARACTERS[id];

@@ -51,6 +51,15 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     passive: { name: 'Spare parts', text: 'Whenever a lantern or mine of yours is used up, you get back 8 mana and a ward that takes 7 damage.' },
     favours: ['storm', 'fire'], strained: 'water', start: ['storm', 'fire', 'stone'],
   },
+  mora: {
+    id: 'mora', name: 'Mora', title: 'the Bone Listener', role: 'Summoner', color: '#8a63a8',
+    story: 'Keeps the lamps lit on the island where the old families rest. They like the company, and they like to help.',
+    style: 'Call your ancestors, ring the bell to spur them on, and let one take the blow you can’t dodge.',
+    strengths: ['Ancestors fight beside you', 'Softens blows', 'Spoils the boss’s plans'], weaknesses: ['Little health', 'Weak while nobody is with you', 'Slow to start'],
+    hp: 95, speed: 0.97, power: 0.95, mana: 110, regen: 6,
+    passive: { name: 'Kinship', text: 'When a blow would land on you, the nearest ancestor you have called takes half of it, and goes to rest.' },
+    favours: ['frost', 'stone'], strained: 'storm', start: ['frost', 'stone', 'water'],
+  },
 };
 
 /** The passives, in numbers. */

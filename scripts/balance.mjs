@@ -60,7 +60,7 @@ if (mode === 'solo') {
     line(`${n} wizards`, some.filter(r => r.party.length === n));
     line(`${n} without characters, to compare with`, all.filter(r => r.party.length === n && r.party[0] === 'nobody'));
   }
-  for (const who of ['arlo', 'sable', 'linden', 'wick']) line(`with ${who}`, some.filter(r => r.party.includes(who)));
+  for (const who of ['arlo', 'sable', 'linden', 'wick', 'mora']) line(`with ${who}`, some.filter(r => r.party.includes(who)));
   const parties = [...by(some, r => r.party.join(' '))].sort((a, b) => mean(b[1].map(r => r.margin)) - mean(a[1].map(r => r.margin)));
   console.log('Best'); for (const [name, list] of parties.slice(0, 5)) line(name, list);
   console.log('Worst'); for (const [name, list] of parties.slice(-5)) line(name, list);

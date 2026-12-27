@@ -43,7 +43,7 @@ export class Bot {
     const threat = g.state === 'warn' || g.state === 'attack' || w.rocks.some(k => !k.friendly);
     const inward = p.x * Math.cos(aim) + p.z * Math.sin(aim) > 0 ? -1 : 1, striking = this.strikes && !held;
     if (w.time >= this.thinks) { this.strikes = who !== undefined && this.random() < this.skill.strikes; this.thinks = w.time + 1.5; }
-    const want = held && isIn(CLOSE, held.kind) ? CLOSE[held.kind as CastId]! : striking && who === 'linden' && !(threat && this.seen) ? 4 : 8;
+    const want = held && isIn(CLOSE, held.kind) ? CLOSE[held.kind as CastId]! : striking && who === 'linden' && !(threat && this.seen) ? 4 : striking && who === 'mora' ? 6.5 : 8;
     const lands = (['slam', 'breath', 'roots', 'breach'].includes(g.attack!) && g.state === 'warn' && g.timer < 0.12) || (g.attack === 'charge' && g.state === 'attack' && far < 4.5) || w.rocks.some(k => !k.friendly && distance(k, p) < 2.5);
     const guarded = w.effects.some(e => e.by === p.id && (e.kind === 'parry' || e.kind === 'runestorm')); // a dodge would only waste it
     const bolt = g.marks.some(m => m.t < 0.12 && m.t > 0 && distance(m, p) < 2.4);
@@ -66,6 +66,7 @@ export class Bot {
       const patient = who === 'sable' ? skill.every - 2.7 : 0; // a held spell grows, and there is time for it before the next one
       let now = reaches && w.time - this.heldSince >= patient;
       if (held.kind === 'parry') now = (g.state === 'warn' && g.timer < 1) || w.rocks.some(k => !k.friendly && distance(k, p) < 7) || held.left < 4; // kept for a blow
+      if (held.kind === 'bonewall') now = (g.state === 'warn' && (g.attack === 'throw' || g.attack === 'breath')) || w.rocks.some(k => !k.friendly && distance(k, p) < 8) || held.left < 4; // the things it stops
       if (held.kind === 'dash') now = (now && !threat) || lands; // through the boss, or out of the way
       if (skill.merges) now = now && (full || !isSpell(held.kind) || held.left < 4);
       if (now && who === 'arlo' && p.dodgeWait <= 0 && p.until.momentum <= w.time && !threat) { input.dodge = true; now = false; } // a dodge first makes it stronger
@@ -120,6 +121,10 @@ export class Bot {
       case 'flare': v += 8 * guards; break;
       case 'mine': v -= w.effects.filter(e => e.kind === id && e.by === p.id).length > 1 ? 14 : 0; break;
       case 'lighthouse': v += 8; break;
+      case 'ancestor': v += w.effects.filter(e => e.kind === id && e.by === p.id).length > 1 ? -14 : 5 * guards; break;
+      case 'bonewall': v += on(id) ? -9 : 7 * guards; break;
+      case 'whisper': v += on(id) ? -20 : 8; break;
+      case 'procession': v += 8 * guards; break;
     }
     if (l !== PLAIN && made && w.time >= p.chainRests && !(w.time <= p.chainUntil && p.chain.includes(made))) v += 3;
     if (!isSignature(id) && !made) v = -99;

@@ -57,7 +57,7 @@ function tell(about: object, all: Fight[]) {
 const times = <T>(n: number, run: (i: number) => T) => Array.from({ length: n }, (_, i) => run(i));
 
 /** Several of these run side by side: which part, of how many, how many fights of each kind, and the skill. */
-const [mode, part, parts, fights, extra] = process.argv.slice(2), skill = SKILLS[extra] ?? { ...MIDDLING, ...JSON.parse(extra ?? '{}') }, n = Number(fights), TRIOS = KITS / 4;
+const [mode, part, parts, fights, extra] = process.argv.slice(2), skill = SKILLS[extra] ?? { ...MIDDLING, ...JSON.parse(extra ?? '{}') }, n = Number(fights), TRIOS = KITS / CHARACTER_IDS.length;
 const mine = (i: number) => i % Number(parts) === Number(part);
 if (mode === 'solo') {
   BOSS_LIST.forEach((boss, i) => { if (mine(i)) tell({ kit: NEUTRAL, who: 'nobody', elements: [], boss }, times(n * TRIOS, k => solo(NEUTRAL, boss, k + 1, skill))); }); // to compare with
@@ -82,5 +82,5 @@ if (mode === 'spells') // each spell cast whenever it is ready, against never, i
   });
 function combos(size: number, from = 0): number[][] {
   if (!size) return [[]];
-  return [0, 1, 2, 3].filter(c => c >= from).flatMap(c => combos(size - 1, c).map(rest => [c, ...rest]));
+  return CHARACTER_IDS.map((_, c) => c).filter(c => c >= from).flatMap(c => combos(size - 1, c).map(rest => [c, ...rest]));
 }

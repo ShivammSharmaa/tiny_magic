@@ -45,7 +45,7 @@ export interface Skirt {
   /** Speckles of another colour. */
   fleck?: number;
 }
-export interface Braid { at: Three; beads: number; size: number; color: number; tip(accent: number): number }
+export interface Braid { at: Three; beads: number; size: number; color: number; tip(accent: number): number; /** Two beads to a piece, with petals tied between them. */ petals?: boolean }
 export type Outfits = Record<CharacterId, Outfit>;
 
 export const CLOTH = { cream: 0xfff0d2, fold: 0xe4cfac, brown: 0x74503f, dark: 0x40313a, bronze: 0xd99c58, slate: 0x4d5674, hair: 0x6d4a3d, eye: 0xf09038 };

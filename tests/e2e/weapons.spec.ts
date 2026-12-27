@@ -94,6 +94,21 @@ test('Linden’s third swing is a ground slam that heals, and so is the one afte
   expect(problems).toEqual([]);
 });
 
+test('Mora’s third ring is a toll, and the ancestor beside the boss strikes with it', async ({ page }) => {
+  const problems = await practiceAs(page, 'mora', 5);
+  await hold(page, 'ancestor');
+  await click(page);
+  await expect.poll(async () => (await world(page)).effects.some((e: W) => e.kind === 'ancestor' && e.stage > 0), { timeout: 15_000 }).toBe(true); // it has walked there and struck
+  await page.evaluate(() => { const w = window as W; w.knells = 0; const t = w.__tiny, react = t.view.react.bind(t.view); t.view.react = (events: W[], ...more: unknown[]) => { w.knells += events.filter(e => e.type === 'knell').length; react(events, ...more); }; });
+  for (const n of [1, 2]) await clickUntil(page, async () => await steps(page) >= n);
+  await expect(row(page)).toContainText('Next, a deep toll');
+  await rested(page);
+  await click(page);
+  await expect.poll(async () => (await world(page)).strikes.some((s: W) => s.kind === 'toll'), { intervals: [20] }).toBe(true);
+  await expect.poll(() => page.evaluate(() => (window as W).knells)).toBeGreaterThan(0);
+  expect(problems).toEqual([]);
+});
+
 test('Wick’s lanterns fill with souls, which are let loose all together', async ({ page }) => {
   const problems = await practiceAs(page, 'wick', 8);
   for (const n of [1, 2, 3]) await clickUntil(page, async () => await steps(page) >= n);

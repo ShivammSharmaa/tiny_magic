@@ -1,6 +1,7 @@
 import { ahead, angleTo, distance, evading, hitPlayer, hurtGolem, standing, turnBetween } from './combat';
 import { crack, emptyMechanics, stepMechanics, type Mark, type Sapling } from './mechanics';
-import { STEAM_RADIUS } from './effects';
+import { STEAM_RADIUS, boned, type Effect } from './effects';
+import { throwBone } from './signatures';
 import { BOSSES, type Volley } from './bosses';
 import { aside, douse, sheltered, solidAt, solidsOf, topple, type Land } from './places';
 import type { BossId } from './elements';
@@ -187,7 +188,14 @@ function strike(w: World, g: Golem, random: () => number) {
   if (g.attack === 'breach' && !g.misses) for (const q of w.players) if (distance(ring, q) <= BREACH_RADIUS) hitPlayer(w, hurt.charge, g, q);
   if (g.attack === 'breath' && !g.misses) {
     const reaches = (q: { x: number; z: number }) => distance(g, q) - PLAYER_BODY <= reach.range && turnBetween(angleTo(g, q), g.angle) <= reach.half;
-    for (const q of w.players) if (reaches(q) && !(standing(q) && sheltered(w, q))) hitPlayer(w, hurt.breath, g, q);
+    const walls = new Set<Effect>();
+    for (const q of w.players) {
+      if (!reaches(q) || !standing(q)) continue;
+      const wall = boned(w, q, g);
+      if (wall) walls.add(wall);
+      else if (!sheltered(w, q)) hitPlayer(w, hurt.breath, g, q);
+    }
+    for (const wall of walls) throwBone(w, wall); // one bone, however many it kept safe
     douse(w, reaches);
   }
   if (g.attack === 'throw') {

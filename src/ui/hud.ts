@@ -35,6 +35,7 @@ const NOTES: Record<string, string> = {
   popped: 'Your bubble took the hit', parried: 'Parried! The blow goes back at it', doomed: 'The boss is marked. Hit it hard for 6 seconds', blinded: 'Blinded! Its blows hurt less',
   reborn: 'The phoenix brings you back!', shattered: 'Shattered! Extra damage', grown: 'Your sprout grows into a tree',
   boiled: 'The pool takes the breath for you', doused: 'A brazier goes out. Fire lights it again', grounded: 'The rod takes the bolt, and your staff is ready', drank: 'The well gives you mana',
+  kinship: 'An ancestor steps in and softens the blow', hushed: 'Hushed! Its attack breaks off',
   jolted: 'Your chant was thrown off', closing: 'A ring of fire closes in. Go to the middle',
 };
 /** How long a stretch the damage meter looks back over, in seconds. */
@@ -308,6 +309,7 @@ export class Hud {
   }
 
   react(events: GameEvent[], w: World): void {
+    const helped = events.some(e => e.type === 'kinship' && e.who === w.me); // then the blow that came with it needs no words
     for (const e of events) {
       if (e.type === 'down' || e.type === 'revived') this.news(e, w);
       if (e.type === 'combo') {
@@ -336,7 +338,7 @@ export class Hud {
       if (e.type === 'enrage') this.note(({ golem: 'The golem is furious!', dragon: 'The dragon roars with rage!', titan: 'The titan howls and the air freezes!', roc: 'The roc screams and the sky crackles!', tree: 'The tree groans and its roots writhe!', kraken: 'The kraken thrashes and the sea rises!' })[e.boss as BossId]);
       if (e.type === 'struck' && !e.weapon && this.castLeft <= 1 && Math.abs((e.scale as number) - 1) > 0.12) this.note((e.scale as number) > 1 ? 'They are weak to that! Extra damage' : 'They resist that element');
       if (e.type === 'filled' && !this.filled) { this.filled = true; this.note('The pool fills you up', 'Your mana is full, and every spell is ready again.'); }
-      const said = e.type === 'blinded' ? undefined : w.duel && e.type === 'doomed' ? 'Your rival is marked. Hit them hard for 6 seconds' : NOTES[e.type];
+      const said = e.type === 'blinded' || (helped && e.type === 'player-hit') ? undefined : w.duel && e.type === 'doomed' ? 'Your rival is marked. Hit them hard for 6 seconds' : NOTES[e.type];
       if (said && this.castLeft <= 1) this.note(said); // never cover a cast result that is still being read
     }
   }

@@ -14,6 +14,7 @@ export const SPELL_COLORS: Record<SpellKind, number> = {
   stillness: 0x8fe6e0, doom: 0xd08bff, rewind: 0x9cc9ff, eclipse: 0xb49bff,
   stag: 0xb9f28c, barkskin: 0xd0a66c, tether: 0x9be36f, heartwood: 0x74d98e,
   lantern: 0xffcf66, flare: 0xfff3c4, mine: 0xff9b63, lighthouse: 0xffe08f,
+  ancestor: 0xc9f2d8, bonewall: 0xf3e6c8, whisper: 0xc3b1ea, procession: 0xffd98a,
 };
 export const colorOf = (kind: SpellKind): number => SPELL_COLORS[kind];
 export const cssColor = (kind: SpellKind) => `#${colorOf(kind).toString(16).padStart(6, '0')}`;

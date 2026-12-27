@@ -48,4 +48,6 @@ export const circle = (radius: number, color: number) => part(new THREE.RingGeom
 export const spread = (n: number) => Array.from({ length: n }, (_, i) => i);
 /** Grows quickly at first, then settles. */
 export const burst = (t: number) => 1 - (1 - Math.min(1, t)) ** 3;
+/** How much things may bob and sway, from 0 to 1. The scene sets it to what the player has chosen. */
+export const sway = { much: 1 };
 export const fadeEnds = (t: number) => Math.min(1, t * 8, (1 - t) * 6);

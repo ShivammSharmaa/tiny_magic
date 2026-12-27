@@ -8,9 +8,9 @@ const say = (text: string, among?: readonly Castable[]) => scoreChant(text.split
 /** What a wizard of each character can cast at most: every element spell and their own four. */
 const among = (c: (typeof CHARACTER_IDS)[number]): Castable[] => [...SPELLS, ...signaturesOf(c)];
 
-test('there are four characters with four spells of their own', () => {
-  expect(CHARACTER_IDS).toHaveLength(4);
-  expect(SIGNATURES).toHaveLength(16);
+test('there are five characters with four spells of their own', () => {
+  expect(CHARACTER_IDS).toHaveLength(5);
+  expect(SIGNATURES).toHaveLength(20);
   for (const c of CHARACTER_IDS) expect(signaturesOf(c)).toHaveLength(4);
 });
 

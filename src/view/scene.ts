@@ -27,7 +27,8 @@ import type { SpellKind } from '../spells';
 import { inTheWay } from './camera';
 import { Follow } from './follow';
 import { Life } from './life';
-import { part, solid } from './look';
+import { ivory, oneBone, spirit } from './family';
+import { part, solid, sway } from './look';
 import { Stage, type Showing } from './stage';
 import { DANGER, edged, inkRing, warning } from './warnings';
 import { magicCircle } from './weapons/circle';
@@ -167,7 +168,8 @@ export class SceneView {
     const plane = new THREE.PlaneGeometry(), ghostly = solid(plane, 0, 0), curved = solid(plane, 0, 0);
     ghostly.material.transparent = true; // as the Stag spirit is
     curved.material.side = THREE.DoubleSide; // as Bark skin is
-    this.samples.add(part(plane, 0), solid(plane, 0, 0), ghostly, curved, magicCircle('star', 0, 1), makeMoon('fire', 0).root, new THREE.LineSegments(new THREE.EdgesGeometry(plane), new THREE.LineBasicMaterial({ transparent: true })));
+    const family = new THREE.Mesh(oneBone(), spirit()), bones = new THREE.Mesh(oneBone(), ivory());
+    this.samples.add(family, bones, part(plane, 0), solid(plane, 0, 0), ghostly, curved, magicCircle('star', 0, 1), makeMoon('fire', 0).root, new THREE.LineSegments(new THREE.EdgesGeometry(plane), new THREE.LineBasicMaterial({ transparent: true })));
     this.resize();
   }
 
@@ -312,6 +314,7 @@ export class SceneView {
     this.drawWizards(w, dt);
     this.drawBoss(w, dt);
     this.drawRocks(w);
+    sway.much = this.calm.matches ? 0 : Math.min(1, this.shake);
     this.spells.draw(w, dt);
     this.strikes.draw(w, dt);
     this.life.draw(w, w.paused ? 0 : dt);

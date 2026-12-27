@@ -16,6 +16,7 @@ const kit = (character: CharacterId, ...e: ElementId[]) => kitOf({ character, el
 /** Three elements that twist nothing for each character, so a spell is seen on its own. */
 const PLAIN: Record<CharacterId, number> = {
   arlo: kit('arlo', 'stone', 'water', 'frost'), sable: kit('sable', 'stone', 'wind', 'nature'), linden: kit('linden', 'fire', 'storm', 'nature'), wick: kit('wick', 'water', 'frost', 'nature'),
+  mora: kit('mora', 'stone', 'wind', 'storm'),
 };
 const owner = (id: SignatureId) => SIGNATURES.find(s => s.id === id)!.character;
 function fight(k: number, far = 6, boss: BossId = 'roc'): World {

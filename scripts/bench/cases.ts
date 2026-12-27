@@ -5,7 +5,7 @@ import { cast, createTeamWorld, createWorld, refusal, step, stepTeam, type Act, 
 import { KITS, loadout } from '../../src/game/loadout';
 import { release } from '../../src/game/effects';
 import { STEPS } from '../../src/game/weapons';
-import type { Castable, CastId, SpellKind } from '../../src/spells';
+import { CHARACTER_IDS, type Castable, type CastId, type SpellKind } from '../../src/spells';
 import { seeded } from '../balance/bot';
 
 /** Milliseconds. `each` is the average, and the rest are single casts. */
@@ -49,10 +49,12 @@ function fighter(kit: number): World {
   return w;
 }
 
-const LASTING: SpellKind[] = ['blizzard', 'tornado', 'firewhirl', 'wildfire', 'petalstorm', 'stormbees', 'thunderstorm', 'nature', 'steam', 'orb', 'sprout', 'raingarden', 'stillness', 'eclipse', 'heartwood', 'lantern', 'lighthouse', 'mine', 'tether', 'doom'];
-/** Four wizards, one of each character, with every lasting spell and every weapon going on at once. */
+const LASTING: SpellKind[] = ['blizzard', 'tornado', 'firewhirl', 'wildfire', 'petalstorm', 'stormbees', 'thunderstorm', 'nature', 'steam', 'orb', 'sprout', 'raingarden', 'stillness', 'eclipse', 'heartwood', 'lantern', 'lighthouse', 'mine', 'tether', 'doom', 'ancestor', 'bonewall', 'whisper', 'procession'];
+/** The choices of elements for one character. */
+const EACH = KITS / CHARACTER_IDS.length;
+/** Four wizards, each another character, with every lasting spell and every weapon going on at once. */
 function battle(random: () => number): World {
-  const w = createTeamWorld('fight', [0, 1, 2, 3].map(i => ({ id: i + 1, slot: i, name: '', kit: i * (KITS / 4) + Math.floor(random() * (KITS / 4)) })), 'dragon');
+  const w = createTeamWorld('fight', [0, 1, 2, 3].map(i => ({ id: i + 1, slot: i, name: '', kit: i * EACH + Math.floor(random() * EACH) })), 'dragon');
   w.golem!.hp = w.golem!.maxHp = 1e9;
   for (const p of w.players) {
     Object.assign(p, { ready: {}, mana: 999, z: 4 + p.slot });
